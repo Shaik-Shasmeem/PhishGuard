@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import db, pipeline
@@ -34,7 +36,7 @@ class AnalyzeRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"app": "PhishGuard", "docs": "/docs", "endpoints": ["POST /analyze", "GET /history", "GET /stats"]}
+    return {"app": "PhishGuard", "docs": "/docs", "dashboard": "/dashboard/", "endpoints": ["POST /analyze", "GET /history", "GET /stats"]}
 
 
 @app.post("/analyze", response_model=AnalysisResult)
@@ -60,3 +62,7 @@ def get_history_entry(entry_id: int):
 @app.get("/stats")
 def get_stats():
     return db.stats()
+
+
+# Static dashboard (no build step, no CDNs). Mounted last so API routes take precedence.
+app.mount("/dashboard", StaticFiles(directory=Path(__file__).resolve().parent.parent / "dashboard", html=True), name="dashboard")

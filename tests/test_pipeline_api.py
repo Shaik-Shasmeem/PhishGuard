@@ -72,3 +72,12 @@ def test_api_roundtrip(client):
 def test_api_rejects_blank(client):
     assert client.post("/analyze", json={"input": "   "}).status_code == 422
     assert client.post("/analyze", json={"input": "x", "input_type": "fax"}).status_code == 422
+
+
+def test_dashboard_served(client):
+    c = client
+    r = c.get("/dashboard/")
+    assert r.status_code == 200 and "PhishGuard" in r.text
+    assert c.get("/dashboard/script.js").status_code == 200
+    assert c.get("/dashboard/style.css").status_code == 200
+    assert c.get("/stats").status_code == 200  # API routes unaffected by the mount

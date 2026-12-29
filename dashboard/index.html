@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard // console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">&#9670;</span> PHISHGUARD<span class="brand-sub">threat console</span></div>
+  <nav role="tablist" aria-label="Pages">
+    <button role="tab" id="tab-analyse" aria-controls="page-analyse" aria-selected="true">Analyse</button>
+    <button role="tab" id="tab-dash" aria-controls="page-dash" aria-selected="false">Dashboard</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ ANALYSE ============ -->
+<section id="page-analyse" role="tabpanel" aria-labelledby="tab-analyse">
+  <form id="form" autocomplete="off">
+    <label for="input" class="cap">Suspicious input</label>
+    <textarea id="input" rows="8" spellcheck="false" placeholder="Paste a URL, a raw email (with headers) or an SMS…" maxlength="50000"></textarea>
+    <div class="row">
+      <fieldset class="seg" aria-label="Input type">
+        <legend class="sr">Input type</legend>
+        <label><input type="radio" name="type" value="auto" checked><span>auto</span></label>
+        <label><input type="radio" name="type" value="url"><span>url</span></label>
+        <label><input type="radio" name="type" value="email"><span>email</span></label>
+        <label><input type="radio" name="type" value="sms"><span>sms</span></label>
+      </fieldset>
+      <button type="submit" id="go" class="primary">Analyse &#9656;</button>
+    </div>
+  </form>
+
+  <div class="examples">
+    <span class="cap">Try an example</span>
+    <div id="example-list"></div>
+  </div>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <div id="result" hidden>
+    <div class="verdict-row">
+      <div id="verdict" class="verdict" role="status"></div>
+      <div class="meter-box">
+        <div class="cap">Risk score</div>
+        <div class="meter-num"><span id="score">0</span><small>/100</small></div>
+        <div id="meter" class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Risk score">
+          <div id="meter-fill"></div>
+          <i class="tick" id="tick-s"></i><i class="tick" id="tick-m"></i>
+        </div>
+        <div class="meter-scale"><span>safe</span><span>suspicious</span><span>malicious</span></div>
+      </div>
+    </div>
+
+    <h2 class="cap">Analysed text <span class="hint">hover a highlight for the reason</span></h2>
+    <pre id="highlight" class="highlight"></pre>
+
+    <h2 class="cap">Findings <span id="findings-count" class="hint"></span></h2>
+    <div id="findings"></div>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="page-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+  <div class="toolbar">
+    <button id="refresh">&#8635; Refresh</button>
+    <span id="dash-error" class="error inline" hidden></span>
+  </div>
+  <div id="tiles" class="tiles"></div>
+  <div class="two">
+    <div class="panel">
+      <h2 class="cap">Risk-score distribution</h2>
+      <div id="chart"></div>
+    </div>
+    <div class="panel">
+      <h2 class="cap">Top indicators</h2>
+      <div id="top"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 class="cap">History
+      <select id="hist-filter" aria-label="Filter by verdict">
+        <option value="">all verdicts</option><option value="malicious">malicious</option>
+        <option value="suspicious">suspicious</option><option value="safe">safe</option>
+      </select>
+    </h2>
+    <div id="history"></div>
+  </div>
+  <div id="detail" class="panel" hidden>
+    <h2 class="cap">Entry <span id="detail-id"></span> <button id="detail-close" class="link">close ×</button></h2>
+    <div id="detail-body"></div>
+  </div>
+</section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
