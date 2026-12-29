@@ -25,8 +25,9 @@ h2 { margin: 20px 0 6px; font-size: 14px; font-weight: 600; color: var(--dim); b
 .verdict.safe { --c: var(--safe); --ink2: var(--safe-ink); --bg2: var(--safe-bg); }
 .verdict.suspicious { --c: var(--warn); --ink2: var(--warn-ink); --bg2: var(--warn-bg); }
 .verdict.malicious { --c: var(--bad); --ink2: var(--bad-ink); --bg2: var(--bad-bg); }
-.verdict .headline { font-size: 24px; font-weight: 700; }
+.verdict .label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .verdict .tech { font-size: 13px; text-align: right; }
+.verdict .headline { grid-column: 1 / -1; font-size: 26px; font-weight: 700; line-height: 1.25; }
 .verdict .sentence { grid-column: 1 / -1; color: var(--ink); }
 pre.text { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; white-space: pre-wrap; word-break: break-word; font: 13px/1.6 var(--mono); }
 mark { background: var(--mark); color: inherit; border-bottom: 2px solid var(--warn); padding: 0 2px; border-radius: 2px; }
@@ -53,7 +54,7 @@ ul.advice { margin: 0; padding-left: 20px; } ul.advice li { margin: 3px 0; }
   .page { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
   h1 { font-size: 17pt; }
   .verdict, mark, pre.text { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .verdict .headline { font-size: 16pt; }
+  .verdict .headline { font-size: 17pt; }
   pre.text { font-size: 8.5pt; }
   table { font-size: 8.5pt; }
   h2 { margin-top: 11px; break-after: avoid; }

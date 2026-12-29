@@ -24,6 +24,17 @@ const EXAMPLES = [
     text: 'From: "Flipkart" <noreply@flipkart.com>\nTo: you@example.com\nSubject: Your order has shipped\nContent-Type: text/plain\n\nHi, your order #OD123456 has shipped and arrives on Friday.\nTrack it at https://www.flipkart.com/account/orders' },
 ];
 
+/* ---------- theme (Simple light / Console dark), remembered in localStorage ---------- */
+const THEME_KEY = "phishguard.theme";
+function currentTheme() { return document.documentElement.getAttribute("data-theme") === "simple" ? "simple" : "console"; }
+function setTheme(t, save) {
+  document.documentElement.setAttribute("data-theme", t);
+  if (save) { try { localStorage.setItem(THEME_KEY, t); } catch (_) {} }
+  document.querySelectorAll("[data-set-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+}
+document.querySelectorAll("[data-set-theme]").forEach((b) => { b.onclick = () => setTheme(b.dataset.setTheme, true); });
+setTheme(currentTheme(), false);
+
 /* ---------- language (EN / తెలుగు / हिंदी) ---------- */
 const LANG_KEY = "phishguard.lang", LANGS = ["en", "te", "hi"];
 let lang = "en", I18N = null, lastResult = null;
@@ -94,8 +105,9 @@ function paintVerdict(r) {
   const box = $("verdict");
   box.className = "verdict " + r.verdict;
   const sentence = el("div", { class: "sub", lang, text: T("verdict_" + r.verdict, v.sub) });
-  box.replaceChildren(el("div", { class: "headline", text: v.headline }),
-    el("div", { class: "tech", text: `${r.verdict} \u00b7 score ${r.risk_score}/100 \u00b7 ${r.input_type}` }), sentence);
+  box.replaceChildren(el("div", { class: "label", text: r.verdict }),
+    el("div", { class: "tech", text: `score ${r.risk_score}/100 \u00b7 ${r.input_type}` }),
+    el("div", { class: "headline", text: v.headline }), sentence);
   const rb = $("report-btn");
   rb.textContent = T("download_report", "Download report");
   rb.lang = lang;
@@ -289,12 +301,12 @@ function barChart(dist) {
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Risk score distribution: " + dist.map((d) => `${d.range}: ${d.count}`).join(", "));
   const add = (tag, a, text) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
-  add("line", { x1: pl, x2: W, y1: H - pb, y2: H - pb, stroke: "#CFC6B8" });
+  add("line", { x1: pl, x2: W, y1: H - pb, y2: H - pb, class: "axis" });
   dist.forEach((d, i) => {
     const h = (d.count / max) * (H - pb - pt), x = pl + i * bw + 8, y = H - pb - h;
     const lo = parseInt(d.range, 10);
-    const color = lo >= THRESH.malicious - 5 ? "#C0352B" : lo >= THRESH.suspicious - 10 ? "#A86C00" : "#2F8F57";
-    const rect = add("rect", { x, y, width: bw - 16, height: Math.max(h, d.count ? 1 : 0), fill: color });
+    const cls = lo >= THRESH.malicious - 5 ? "bar-bad" : lo >= THRESH.suspicious - 10 ? "bar-warn" : "bar-safe";
+    const rect = add("rect", { x, y, width: bw - 16, height: Math.max(h, d.count ? 1 : 0), class: cls });
     rect.append(Object.assign(document.createElementNS(ns, "title"), { textContent: `${d.range}: ${d.count}` }));
     add("text", { x: x + (bw - 16) / 2, y: y - 5, "text-anchor": "middle", class: "val" }, d.count);
     add("text", { x: x + (bw - 16) / 2, y: H - 10, "text-anchor": "middle" }, d.range);
@@ -347,7 +359,7 @@ async function openEntry(id) {
     $("detail-id").textContent = "#" + id;
     body.replaceChildren(
       el("div", { class: "verdict-row" },
-        el("div", { class: "verdict " + r.verdict }, el("div", { class: "headline", text: (VERDICT[r.verdict] || VERDICT.safe).headline }), el("div", { class: "tech", text: `${r.verdict} \u00b7 score ${r.risk_score}/100 \u00b7 ${r.input_type}` }), el("div", { class: "sub", text: e.created_at })),
+        el("div", { class: "verdict " + r.verdict }, el("div", { class: "label", text: r.verdict }), el("div", { class: "tech", text: `score ${r.risk_score}/100 \u00b7 ${r.input_type}` }), el("div", { class: "headline", text: (VERDICT[r.verdict] || VERDICT.safe).headline }), el("div", { class: "sub", text: e.created_at })),
         el("div", {}, (() => { const b = el("button", { type: "button", class: "report-btn", lang, text: T("download_report", "Download report") }); b.onclick = () => openReport(id); return b; })())),
       el("section", { id: "detail-advice", class: "advice", hidden: "" }, el("h2", { class: "cap", id: "detail-advice-h", text: "What should I do?" }), el("ul", { id: "detail-advice-list" })),
       el("pre", { class: "highlight", id: "detail-hl" }), el("div", { id: "detail-findings" }));
