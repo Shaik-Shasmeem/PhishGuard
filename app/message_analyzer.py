@@ -33,7 +33,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         38.0,
         "Threatens account suspension, legal action, or service cut-off",
         re.compile(
-            r"\b(?:accounts?\s+(?:(?:will\s+(?:be|get)|is|has\s+been)\s+)?(?:blocked|suspended|locked|deactivated|closed|on\s+hold)|legal\s+actions?|arrest\s+warrants?|court\s+(?:notices?|summons)|police\s+(?:notices?|cases?)|power\s+(?:will\s+(?:be|get)|is\s+being|has\s+been)\s+(?:cut|disconnected)|freeze\s+accounts?|penalt(?:y|ies))\b",
+            r"\b(?:accounts?\s+(?:(?:will\s+(?:be|get)|is|has\s+been)\s+)?(?:blocked|suspended|locked|deactivated|closed|on\s+hold)|legal\s+actions?|arrest\s+warrants?|court\s+(?:notices?|summons)|police\s+(?:notices?|cases?)|power\s+(?:(?:will\s+(?:be|get)|is\s+being|has\s+been)\s+)?(?:cut|disconnected)|freeze\s+accounts?|penalt(?:y|ies))\b",
             re.IGNORECASE,
         ),
     ),
@@ -43,7 +43,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         32.0,
         "Requests money, UPI payment, fee, or gift card",
         re.compile(
-            r"\b(?:pay\s+(?:rs\.?|inr|\$)?\s*\d+|processing\s+fees?|registration\s+fees?|gift\s*cards?|wire\s+transfers?|upi\s+(?:pins?|links?)|crypto\s+airdrops?|wallet\s+connect|scan\s+qrs?)\b",
+            r"\b(?:pay\s+(?:rs\.?|inr|\$)?\s*\d+|processing\s+fees?|registration\s+fees?|(?:buy|send|purchase|share|redeem|provide)\s+(?:me\s+|us\s+)?(?:\w+\s+){0,2}(?:gift\s*cards?|gift\s+codes?|card\s+codes?|vouchers?)|wire\s+transfers?|upi\s+(?:pins?|links?)|crypto\s+airdrops?|wallet\s+connect|scan\s+qrs?)\b",
             re.IGNORECASE,
         ),
     ),
