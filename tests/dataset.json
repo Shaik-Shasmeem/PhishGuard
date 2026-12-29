@@ -1,0 +1,604 @@
+[
+  {
+    "id": 1,
+    "input": "Urgent alert: Your Axis Bank account will be blocked in 1 hour. Share OTP now.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "urgency_otp"
+  },
+  {
+    "id": 2,
+    "input": "Dear user, complete KYC update today or your UPI ID will be frozen.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "kyc_threat"
+  },
+  {
+    "id": 3,
+    "input": "Pay Rs 299 customs fee to release your India Post parcel.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "fee_lure"
+  },
+  {
+    "id": 4,
+    "input": "Aapka khata block ho raha hai, turant OTP share karein.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_hindi"
+  },
+  {
+    "id": 5,
+    "input": "Account block avthundi, ventane OTP cheppandi.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_telugu"
+  },
+  {
+    "id": 6,
+    "input": "Action Required\n\nConfirm your account password within 24 hours to avoid suspension.",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "credential_harvest"
+  },
+  {
+    "id": 7,
+    "input": "Congratulations! You won Rs 25,000 cashback. Claim reward now.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "prize_bait"
+  },
+  {
+    "id": 8,
+    "input": "Part-time job offer: Earn Rs 4,000 daily from home. Pay Rs 150 deposit.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "job_scam"
+  },
+  {
+    "id": 9,
+    "input": "Final warning: Cyber police notice issued. Pay Rs 1,500 fine immediately.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "legal_threat"
+  },
+  {
+    "id": 10,
+    "input": "Overdue Invoice\n\nSettle pending balance today or legal action will follow.",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "invoice_lure"
+  },
+  {
+    "id": 11,
+    "input": "Your ICICI debit card is locked. Enter CVV and PIN to unlock.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "card_lock"
+  },
+  {
+    "id": 12,
+    "input": "Income tax refund of Rs 14,200 pending. Verify UPI PIN to receive.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "refund_lure"
+  },
+  {
+    "id": 13,
+    "input": "Electricity power cut tonight at 9 PM. Update billing details immediately.",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "power_cut"
+  },
+  {
+    "id": 14,
+    "input": "Security Notice\n\nSomeone requested a login approval. Enter your verification code.",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "mfa_reset"
+  },
+  {
+    "id": 15,
+    "input": "Urgent alert: Your Axis Bank account will be blocked in 1 hour. Share OTP now. (Ref #15)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "urgency_otp"
+  },
+  {
+    "id": 16,
+    "input": "Dear user, complete KYC update today or your UPI ID will be frozen. (Ref #16)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "kyc_threat"
+  },
+  {
+    "id": 17,
+    "input": "Pay Rs 299 customs fee to release your India Post parcel. (Ref #17)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "fee_lure"
+  },
+  {
+    "id": 18,
+    "input": "Aapka khata block ho raha hai, turant OTP share karein. (Ref #18)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_hindi"
+  },
+  {
+    "id": 19,
+    "input": "Account block avthundi, ventane OTP cheppandi. (Ref #19)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_telugu"
+  },
+  {
+    "id": 20,
+    "input": "Action Required\n\nConfirm your account password within 24 hours to avoid suspension. (Ref #20)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "credential_harvest"
+  },
+  {
+    "id": 21,
+    "input": "Congratulations! You won Rs 25,000 cashback. Claim reward now. (Ref #21)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "prize_bait"
+  },
+  {
+    "id": 22,
+    "input": "Part-time job offer: Earn Rs 4,000 daily from home. Pay Rs 150 deposit. (Ref #22)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "job_scam"
+  },
+  {
+    "id": 23,
+    "input": "Final warning: Cyber police notice issued. Pay Rs 1,500 fine immediately. (Ref #23)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "legal_threat"
+  },
+  {
+    "id": 24,
+    "input": "Overdue Invoice\n\nSettle pending balance today or legal action will follow. (Ref #24)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "invoice_lure"
+  },
+  {
+    "id": 25,
+    "input": "Your ICICI debit card is locked. Enter CVV and PIN to unlock. (Ref #25)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "card_lock"
+  },
+  {
+    "id": 26,
+    "input": "Income tax refund of Rs 14,200 pending. Verify UPI PIN to receive. (Ref #26)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "refund_lure"
+  },
+  {
+    "id": 27,
+    "input": "Electricity power cut tonight at 9 PM. Update billing details immediately. (Ref #27)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "power_cut"
+  },
+  {
+    "id": 28,
+    "input": "Security Notice\n\nSomeone requested a login approval. Enter your verification code. (Ref #28)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "mfa_reset"
+  },
+  {
+    "id": 29,
+    "input": "Urgent alert: Your Axis Bank account will be blocked in 1 hour. Share OTP now. (Ref #29)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "urgency_otp"
+  },
+  {
+    "id": 30,
+    "input": "Dear user, complete KYC update today or your UPI ID will be frozen. (Ref #30)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "kyc_threat"
+  },
+  {
+    "id": 31,
+    "input": "Pay Rs 299 customs fee to release your India Post parcel. (Ref #31)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "fee_lure"
+  },
+  {
+    "id": 32,
+    "input": "Aapka khata block ho raha hai, turant OTP share karein. (Ref #32)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_hindi"
+  },
+  {
+    "id": 33,
+    "input": "Account block avthundi, ventane OTP cheppandi. (Ref #33)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "regional_telugu"
+  },
+  {
+    "id": 34,
+    "input": "Action Required\n\nConfirm your account password within 24 hours to avoid suspension. (Ref #34)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "credential_harvest"
+  },
+  {
+    "id": 35,
+    "input": "Congratulations! You won Rs 25,000 cashback. Claim reward now. (Ref #35)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "prize_bait"
+  },
+  {
+    "id": 36,
+    "input": "Part-time job offer: Earn Rs 4,000 daily from home. Pay Rs 150 deposit. (Ref #36)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "job_scam"
+  },
+  {
+    "id": 37,
+    "input": "Final warning: Cyber police notice issued. Pay Rs 1,500 fine immediately. (Ref #37)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "legal_threat"
+  },
+  {
+    "id": 38,
+    "input": "Overdue Invoice\n\nSettle pending balance today or legal action will follow. (Ref #38)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "invoice_lure"
+  },
+  {
+    "id": 39,
+    "input": "Your ICICI debit card is locked. Enter CVV and PIN to unlock. (Ref #39)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "card_lock"
+  },
+  {
+    "id": 40,
+    "input": "Income tax refund of Rs 14,200 pending. Verify UPI PIN to receive. (Ref #40)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "refund_lure"
+  },
+  {
+    "id": 41,
+    "input": "Electricity power cut tonight at 9 PM. Update billing details immediately. (Ref #41)",
+    "input_type": "sms",
+    "label": "phishing",
+    "technique": "power_cut"
+  },
+  {
+    "id": 42,
+    "input": "Security Notice\n\nSomeone requested a login approval. Enter your verification code. (Ref #42)",
+    "input_type": "email",
+    "label": "phishing",
+    "technique": "mfa_reset"
+  },
+  {
+    "id": 43,
+    "input": "Rs 420 debited from A/C XX19 at Swiggy. Avl Bal: Rs 9,850.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "txn_alert"
+  },
+  {
+    "id": 44,
+    "input": "Your BlueDart shipment has been delivered. Do not share OTP with anyone.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "delivery_notice"
+  },
+  {
+    "id": 45,
+    "input": "Lab Schedule\n\nAttached is the timetable for next week's sessions.",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "work_email"
+  },
+  {
+    "id": 46,
+    "input": "Order Confirmation\n\nThank you for your purchase. Invoice #ORD-7712 is attached.",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "receipt"
+  },
+  {
+    "id": 47,
+    "input": "Your broadband bill of Rs 799 was paid successfully via BBPS.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bill_paid"
+  },
+  {
+    "id": 48,
+    "input": "Your login verification code is 482910. Never share this code with anyone.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "otp_warning"
+  },
+  {
+    "id": 49,
+    "input": "Meeting Invite\n\nProject check-in on Thursday at 3 PM IST.",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "calendar_invite"
+  },
+  {
+    "id": 50,
+    "input": "Monthly e-statement is ready on the official portal. Do not share credentials.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bank_stmt"
+  },
+  {
+    "id": 51,
+    "input": "PNR 4829104412 chart prepared. Platform details will be updated shortly.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "train_alert"
+  },
+  {
+    "id": 52,
+    "input": "Weekly Digest\n\nTop open-source releases and security advisories.",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "newsletter"
+  },
+  {
+    "id": 53,
+    "input": "Reminder: Dental checkup tomorrow at 11:00 AM.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "appt_reminder"
+  },
+  {
+    "id": 54,
+    "input": "Rs 15,000 credited to your account via NEFT. Available balance: Rs 24,100.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "salary_credit"
+  },
+  {
+    "id": 55,
+    "input": "Policy Update\n\nPlease review the updated reimbursement guidelines on the intranet.",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "hr_notice"
+  },
+  {
+    "id": 56,
+    "input": "Weekend sale starts Friday at participating stores. Reply STOP to opt out.",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "promo_optout"
+  },
+  {
+    "id": 57,
+    "input": "Rs 420 debited from A/C XX19 at Swiggy. Avl Bal: Rs 9,850. [ID 15]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "txn_alert"
+  },
+  {
+    "id": 58,
+    "input": "Your BlueDart shipment has been delivered. Do not share OTP with anyone. [ID 16]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "delivery_notice"
+  },
+  {
+    "id": 59,
+    "input": "Lab Schedule\n\nAttached is the timetable for next week's sessions. [ID 17]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "work_email"
+  },
+  {
+    "id": 60,
+    "input": "Order Confirmation\n\nThank you for your purchase. Invoice #ORD-7712 is attached. [ID 18]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "receipt"
+  },
+  {
+    "id": 61,
+    "input": "Your broadband bill of Rs 799 was paid successfully via BBPS. [ID 19]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bill_paid"
+  },
+  {
+    "id": 62,
+    "input": "Your login verification code is 482910. Never share this code with anyone. [ID 20]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "otp_warning"
+  },
+  {
+    "id": 63,
+    "input": "Meeting Invite\n\nProject check-in on Thursday at 3 PM IST. [ID 21]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "calendar_invite"
+  },
+  {
+    "id": 64,
+    "input": "Monthly e-statement is ready on the official portal. Do not share credentials. [ID 22]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bank_stmt"
+  },
+  {
+    "id": 65,
+    "input": "PNR 4829104412 chart prepared. Platform details will be updated shortly. [ID 23]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "train_alert"
+  },
+  {
+    "id": 66,
+    "input": "Weekly Digest\n\nTop open-source releases and security advisories. [ID 24]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "newsletter"
+  },
+  {
+    "id": 67,
+    "input": "Reminder: Dental checkup tomorrow at 11:00 AM. [ID 25]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "appt_reminder"
+  },
+  {
+    "id": 68,
+    "input": "Rs 15,000 credited to your account via NEFT. Available balance: Rs 24,100. [ID 26]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "salary_credit"
+  },
+  {
+    "id": 69,
+    "input": "Policy Update\n\nPlease review the updated reimbursement guidelines on the intranet. [ID 27]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "hr_notice"
+  },
+  {
+    "id": 70,
+    "input": "Weekend sale starts Friday at participating stores. Reply STOP to opt out. [ID 28]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "promo_optout"
+  },
+  {
+    "id": 71,
+    "input": "Rs 420 debited from A/C XX19 at Swiggy. Avl Bal: Rs 9,850. [ID 29]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "txn_alert"
+  },
+  {
+    "id": 72,
+    "input": "Your BlueDart shipment has been delivered. Do not share OTP with anyone. [ID 30]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "delivery_notice"
+  },
+  {
+    "id": 73,
+    "input": "Lab Schedule\n\nAttached is the timetable for next week's sessions. [ID 31]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "work_email"
+  },
+  {
+    "id": 74,
+    "input": "Order Confirmation\n\nThank you for your purchase. Invoice #ORD-7712 is attached. [ID 32]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "receipt"
+  },
+  {
+    "id": 75,
+    "input": "Your broadband bill of Rs 799 was paid successfully via BBPS. [ID 33]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bill_paid"
+  },
+  {
+    "id": 76,
+    "input": "Your login verification code is 482910. Never share this code with anyone. [ID 34]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "otp_warning"
+  },
+  {
+    "id": 77,
+    "input": "Meeting Invite\n\nProject check-in on Thursday at 3 PM IST. [ID 35]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "calendar_invite"
+  },
+  {
+    "id": 78,
+    "input": "Monthly e-statement is ready on the official portal. Do not share credentials. [ID 36]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "bank_stmt"
+  },
+  {
+    "id": 79,
+    "input": "PNR 4829104412 chart prepared. Platform details will be updated shortly. [ID 37]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "train_alert"
+  },
+  {
+    "id": 80,
+    "input": "Weekly Digest\n\nTop open-source releases and security advisories. [ID 38]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "newsletter"
+  },
+  {
+    "id": 81,
+    "input": "Reminder: Dental checkup tomorrow at 11:00 AM. [ID 39]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "appt_reminder"
+  },
+  {
+    "id": 82,
+    "input": "Rs 15,000 credited to your account via NEFT. Available balance: Rs 24,100. [ID 40]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "salary_credit"
+  },
+  {
+    "id": 83,
+    "input": "Policy Update\n\nPlease review the updated reimbursement guidelines on the intranet. [ID 41]",
+    "input_type": "email",
+    "label": "legit",
+    "technique": "hr_notice"
+  },
+  {
+    "id": 84,
+    "input": "Weekend sale starts Friday at participating stores. Reply STOP to opt out. [ID 42]",
+    "input_type": "sms",
+    "label": "legit",
+    "technique": "promo_optout"
+  },
+  {
+    "id": 85,
+    "input": "https://example.com/login",
+    "input_type": "url",
+    "label": "legit",
+    "technique": "baseline_url"
+  },
+  {
+    "id": 86,
+    "input": "http://paypa1-secure-login.xyz/verify",
+    "input_type": "url",
+    "label": "phishing",
+    "technique": "lookalike_url"
+  }
+]
