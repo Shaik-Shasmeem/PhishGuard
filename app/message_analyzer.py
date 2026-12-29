@@ -121,7 +121,7 @@ _MAINTENANCE_POWER_CUT_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _ACTION_REQUEST_RE = re.compile(
-    r"\b(?:pay|payment|bill|billing|update|link|click|verify|call\s+us|call\s+\+?\d|otp|pin|cvv|disconnect|suspended|blocked)\b",
+    r"\b(?:pay|payment|bill|billing|update(?!\s*:)|link|click|verify|call\s+us|call\s+\+?\d|otp|pin|cvv|disconnect|suspended|blocked)\b",
     re.IGNORECASE,
 )
 _INFO_OTP_RE = re.compile(
