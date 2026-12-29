@@ -119,3 +119,13 @@ def test_scheduled_power_cut_is_safe():
     assert r.verdict == "safe", [(f.indicator, f.weight) for f in r.findings]
     indicators = {f.indicator for f in r.findings}
     assert "threat_action" not in indicators, indicators
+
+def test_scheduled_power_cut_routine_transformer_maintenance_is_safe():
+    msg = (
+        "APSPDCL Update: There will be a scheduled power cut tomorrow between "
+        "10:00 AM and 1:30 PM in Kanuru for routine transformer maintenance. "
+        "Inconvenience regretted."
+    )
+    findings = analyze_message(msg)
+    assert not any(f.indicator == "threat_action" for f in findings)
+    assert sum(f.weight for f in findings) < 35.0
