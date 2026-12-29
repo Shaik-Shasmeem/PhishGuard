@@ -117,7 +117,7 @@ _SAFE_CONTEXT_RE = re.compile(
 _HIGH_RISK_INDICATORS = {"threat_action", "payment_request", "urgency"}
 
 _MAINTENANCE_POWER_CUT_RE = re.compile(
-    r"\b(?:scheduled|maintenance|planned|repair|shutdown)\b.{0,60}\bpower\s+cut\b|\bpower\s+cut\b.{0,60}\b(?:scheduled|maintenance|planned|repair|shutdown)\b",
+    r"\b(?:scheduled\s+power\s+(?:cut|outage|shutdown)|power\s+(?:cut|outage|shutdown)\s+(?:for|due\s+to)).{0,120}\bmaintenance\b",
     re.IGNORECASE | re.DOTALL,
 )
 _ACTION_REQUEST_RE = re.compile(
