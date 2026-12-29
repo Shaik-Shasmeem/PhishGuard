@@ -126,5 +126,6 @@ def test_scheduled_power_cut_routine_transformer_maintenance_is_safe():
         "10:00 AM and 1:30 PM in Kanuru for routine transformer maintenance. "
         "Inconvenience regretted."
     )
-    res = analyze_message(msg)
-    assert res.score < 35.0
+    findings = analyze_message(msg)
+    assert not any(f.indicator == "threat_action" for f in findings)
+    assert sum(f.weight for f in findings) < 35.0
