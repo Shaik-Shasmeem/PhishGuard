@@ -1,0 +1,62 @@
+"""PhishGuard API.  Run:  python -m uvicorn app.main:app --reload"""
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field, field_validator
+
+from . import db, pipeline
+from .schemas import AnalysisResult
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    db.init_db()
+    yield
+
+
+app = FastAPI(title="PhishGuard", version="0.1.0", lifespan=lifespan)
+
+
+class AnalyzeRequest(BaseModel):
+    input: str = Field(max_length=50_000, description="A URL, a raw email (with headers) or an SMS text")
+    input_type: Literal["auto", "url", "email", "sms"] = "auto"
+
+    @field_validator("input")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("input must not be blank")
+        return v
+
+
+@app.get("/")
+def root():
+    return {"app": "PhishGuard", "docs": "/docs", "endpoints": ["POST /analyze", "GET /history", "GET /stats"]}
+
+
+@app.post("/analyze", response_model=AnalysisResult)
+def analyze(req: AnalyzeRequest):
+    result = pipeline.analyze(req.input, req.input_type)
+    db.save(result, req.input)
+    return result
+
+
+@app.get("/history")
+def get_history(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0), verdict: Literal["safe", "suspicious", "malicious"] | None = None):
+    return db.history(limit, offset, verdict)
+
+
+@app.get("/history/{entry_id}")
+def get_history_entry(entry_id: int):
+    entry = db.get_entry(entry_id)
+    if not entry:
+        raise HTTPException(404, "No such history entry")
+    return entry
+
+
+@app.get("/stats")
+def get_stats():
+    return db.stats()

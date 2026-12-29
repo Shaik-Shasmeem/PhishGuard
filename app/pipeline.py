@@ -1,0 +1,47 @@
+"""Orchestrates the layers: detect type -> run analysers -> score."""
+from __future__ import annotations
+
+import logging
+import re
+
+from . import email_parser, message_analyzer, url_analyzer
+from .schemas import AnalysisResult, Finding
+from .scoring import Thresholds, score_findings
+
+log = logging.getLogger("phishguard")
+
+
+def detect_type(text: str) -> str:
+    t = text.strip()
+    if email_parser.looks_like_email(t):
+        return "email"
+    if " " not in t and "\n" not in t and (url_analyzer.extract_urls(t) or re.match(r"^[\w.-]+\.[a-z]{2,}(/\S*)?$", t, re.I)):
+        return "url"
+    return "sms"
+
+
+def _message_findings(text: str, input_type: str) -> list[Finding]:
+    try:
+        return list(message_analyzer.analyze_message(text, input_type) or [])
+    except Exception:  # a bug in one layer must not take the whole analysis down
+        log.exception("message_analyzer failed")
+        return []
+
+
+def analyze(text: str, input_type: str = "auto", thresholds: Thresholds | None = None) -> AnalysisResult:
+    if input_type == "auto":
+        input_type = detect_type(text)
+
+    findings: list[Finding] = []
+    if input_type == "url":
+        findings += url_analyzer.analyze_text_urls(text) or url_analyzer.analyze_url(text.strip())
+    elif input_type == "email":
+        p = email_parser.parse_email(text)
+        findings += email_parser.analyze_email_headers(p)
+        findings += email_parser.analyze_html_links(p.html)
+        findings += url_analyzer.analyze_text_urls(p.body + "\n" + p.html)
+        findings += _message_findings(f"{p.subject}\n\n{p.body}", "email")
+    else:
+        findings += url_analyzer.analyze_text_urls(text)
+        findings += _message_findings(text, "sms")
+    return score_findings(findings, text, input_type, thresholds)
