@@ -118,3 +118,24 @@ def test_clear_history_requires_confirm(client):
     s = client.get("/stats").json()
     assert s["total_analyses"] == 0 and s["by_verdict"] == {"safe": 0, "suspicious": 0, "malicious": 0}
     assert client.delete("/history?confirm=CLEAR").json() == {"deleted": 0}
+
+
+def test_advice_for_each_verdict(client):
+    mal = client.post("/analyze", json={"input": "https://g00gle.com/login"}).json()
+    assert mal["verdict"] == "malicious" and 2 <= len(mal["advice"]) <= 4
+    assert any("cybercrime.gov.in" in t and "1930" in t for t in mal["advice"])
+    assert any("Don't click" in t for t in mal["advice"])
+
+    phish = analyze(PHISH_EMAIL)
+    assert any("sender" in t.lower() for t in phish.advice) and any("1930" in t for t in phish.advice)
+
+    safe = client.post("/analyze", json={"input": "https://www.flipkart.com/account/orders"}).json()
+    assert safe["verdict"] == "safe" and 2 <= len(safe["advice"]) <= 4
+    assert any("no tool is perfect" in t.lower() for t in safe["advice"])
+    assert not any("1930" in t for t in safe["advice"])
+
+
+def test_advice_survives_history_roundtrip(client):
+    client.post("/analyze", json={"input": "https://g00gle.com/login"})
+    entry = client.get("/history/1").json()
+    assert entry["result"]["advice"] and entry["result"]["findings"][0]["compare_to"]

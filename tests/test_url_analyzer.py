@@ -105,3 +105,41 @@ def test_http_on_legit_domain_only_weak():
 def test_malformed_url_does_not_crash():
     for bad in ["http://[::1", "http://", "://", "http://exa mple.com:99999999/"]:
         analyze_url(bad)  # must not raise
+
+
+# ---- scoring fixes: real brand domain as subdomain prefix, lookalike + login path ----
+def _verdict(url):
+    from app.pipeline import analyze
+    return analyze(url)
+
+
+def test_real_brand_domain_as_subdomain_prefix_is_malicious():
+    r = _verdict("http://hdfcbank.com.secure-login.info/")
+    assert r.verdict == "malicious", (r.risk_score, [(f.indicator, f.weight) for f in r.findings])
+    assert "brand_in_subdomain" in {f.indicator for f in r.findings}
+
+
+def test_lookalike_brand_with_login_path_is_malicious():
+    r = _verdict("https://g00gle.com/login")
+    assert r.verdict == "malicious", (r.risk_score, [(f.indicator, f.weight) for f in r.findings])
+    assert "lookalike_login_page" in {f.indicator for f in r.findings}
+
+
+def test_lookalike_without_login_path_stays_suspicious():
+    assert _verdict("https://g00gle.com/").verdict == "suspicious"
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.google.com/login", "https://accounts.google.com/signin", "https://netbanking.hdfcbank.com/netbanking/",
+    "https://www.paypal.com/signin", "https://www.amazon.in/ap/signin", "https://www.flipkart.com/account/login",
+    "https://secure.icicibank.com/verify", "https://www.wikipedia.org/wiki/Phishing",
+])
+def test_legit_login_urls_stay_safe(url):
+    assert _verdict(url).verdict == "safe"
+
+
+def test_lookalike_findings_carry_compare_fields():
+    f = next(f for f in _verdict("https://g00gle.com/login").findings if f.indicator == "lookalike_brand_substitution")
+    assert (f.compare_from, f.compare_to) == ("g00gle.com", "google.com")
+    f = next(f for f in _verdict("http://paypa1-secure-login.top/x").findings if f.indicator.startswith("lookalike"))
+    assert f.compare_to is not None and f.compare_from is not None

@@ -80,14 +80,52 @@ def build_highlight(text: str, findings: list[Finding]) -> str:
     return "".join(out)
 
 
+REPORT_TIP = "Report it at cybercrime.gov.in or call 1930 (National Cyber Crime Helpline)."
+SAFE_TIPS = [
+    "No tool is perfect: \"Safe\" means we found no warning signs, not a guarantee.",
+    "If anything still feels off, check with the company through its official app or website before you act.",
+]
+_SECRET_RE = re.compile(r"\b(otp|pin|cvv|cvc|password|passcode|card (?:number|details))\b", re.I)
+_URGENT_RE = re.compile(r"urgen|threat|block|suspend|deadline|expire|within \d+|last warning", re.I)
+_CONTACT_TIP = "Contact the company through its official app or website, or the number on your card, not through this message."
+_FALLBACKS = [_CONTACT_TIP, "Don't click any links or call any numbers in this message."]
+
+
+def build_advice(findings: list[Finding], verdict: str) -> list[str]:
+    """2-4 plain-language action tips chosen from the findings (most relevant first)."""
+    if verdict == "safe":
+        return list(SAFE_TIPS)
+    layers = {f.layer for f in findings}
+    inds = {f.indicator for f in findings}
+    text = " ".join(f"{f.indicator} {f.evidence}" for f in findings if f.layer in ("message_content", "impersonation"))
+    rules = [
+        (bool(_SECRET_RE.search(text)), "Never share your OTP, PIN, CVV or password with anyone. Banks and genuine companies never ask for them."),
+        (bool(layers & {"email_header"}), "Check the sender's real email address, not just the name shown, and don't reply to it."),
+        ("link_text_mismatch" in inds, "The link shows one address but goes to another. Don't click it; hover to see where it really leads."),
+        (any(i.startswith("lookalike") or i == "idn_homoglyph" for i in inds), "Check the web address letter by letter: scammers swap look-alike characters (1 for l, 0 for o)."),
+        (bool(layers & {"url", "link"}) and "link_text_mismatch" not in inds, "Don't click the link. If you need the site, type its address yourself or use the official app."),
+        (bool(_URGENT_RE.search(text)), "Urgency and threats are pressure tactics. Real companies don't make you act within hours."),
+        (bool(inds & {"display_name_brand_mismatch", "display_name_domain_mismatch"}) or "impersonation" in layers, _CONTACT_TIP),
+    ]
+    tips = [t for hit, t in rules if hit][:3]
+    for t in _FALLBACKS:
+        if len(tips) >= 2:
+            break
+        if t not in tips:
+            tips.append(t)
+    return tips + [REPORT_TIP]
+
+
 def score_findings(findings: list[Finding], text: str, input_type: str, thresholds: Thresholds | None = None) -> AnalysisResult:
     th = thresholds or Thresholds.from_env()
     findings = dedupe(findings)
     score = round(combine_weights(findings))
+    verdict = verdict_for(score, th)
     return AnalysisResult(
         input_type=input_type,
-        verdict=verdict_for(score, th),
+        verdict=verdict,
         risk_score=score,
         findings=findings,
+        advice=build_advice(findings, verdict),
         highlighted_text=build_highlight(text, findings),
     )

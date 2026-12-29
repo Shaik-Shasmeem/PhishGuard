@@ -94,14 +94,67 @@ function renderResult(r) {
   $("meter-fill").style.width = clamp(r.risk_score, 0, 100) + "%";
   $("tick-s").style.left = THRESH.suspicious + "%";
   $("tick-m").style.left = THRESH.malicious + "%";
+  renderAdvice($("advice"), $("advice-list"), r);
   renderHighlight($("highlight"), r.highlighted_text);
   renderFindings($("findings"), r.findings);
   $("findings-count").textContent = r.findings.length + " total";
   $("result").hidden = false;
 }
 
+function renderAdvice(box, list, r) {
+  list.replaceChildren();
+  if (!r.advice || !r.advice.length) { box.hidden = true; return; } // older history entries have no advice
+  box.className = "advice " + r.verdict;
+  for (const t of r.advice) list.append(el("li", { text: t }));
+  box.hidden = false;
+}
+
+/* Character-level alignment (edit-distance backtrace) -> which positions differ in each string. */
+function diffChars(a, b) {
+  const n = a.length, m = b.length, d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 0; i <= n; i++) d[i][0] = i;
+  for (let j = 0; j <= m; j++) d[0][j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  const da = new Array(n).fill(false), db = new Array(m).fill(false);
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) {
+      if (a[i - 1] !== b[j - 1]) { da[i - 1] = true; db[j - 1] = true; }
+      i--; j--;
+    } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) { da[i - 1] = true; i--; }
+    else { db[j - 1] = true; j--; }
+  }
+  return [da, db];
+}
+function diffCode(s, flags) {
+  const c = el("code");
+  let run = "", on = false;
+  const flush = () => { if (run) c.append(on ? el("span", { class: "d", text: run }) : document.createTextNode(run)); run = ""; };
+  [...s].forEach((ch, i) => { if (flags[i] !== on) { flush(); on = flags[i]; } run += ch; });
+  flush();
+  return c;
+}
+function renderSpot(target, findings) {
+  const seen = new Set();
+  for (const f of findings) {
+    if (!f.compare_from || !f.compare_to) continue;
+    const key = f.compare_from + "|" + f.compare_to;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [da, db] = diffChars(f.compare_from.toLowerCase(), f.compare_to.toLowerCase());
+    const sr = f.compare_from === f.compare_to ? "" : "Differences are marked.";
+    target.append(el("div", { class: "spot" },
+      el("h3", { text: "Spot the difference" }),
+      el("div", { class: "spot-pair", role: "group", "aria-label": `Fake domain ${f.compare_from} versus real domain ${f.compare_to}. ${sr}` },
+        el("div", { class: "fake" }, el("small", { text: "Fake (this message)" }), diffCode(f.compare_from, da)),
+        el("div", { class: "real" }, el("small", { text: "Real brand" }), diffCode(f.compare_to, db)))));
+  }
+}
+
 function renderFindings(target, findings) {
   target.replaceChildren();
+  renderSpot(target, findings);
   if (!findings.length) { target.append(el("div", { class: "none", text: "No findings. Nothing suspicious was detected." })); return; }
   const groups = new Map();
   for (const f of findings) { if (!groups.has(f.layer)) groups.set(f.layer, []); groups.get(f.layer).push(f); }
@@ -206,7 +259,9 @@ async function openEntry(id) {
     body.replaceChildren(
       el("div", { class: "verdict-row" },
         el("div", { class: "verdict " + r.verdict }, el("div", { class: "word", text: r.verdict }), el("div", { class: "sub", text: `score ${r.risk_score}/100 · ${r.input_type} · ${e.created_at}` }))),
+      el("section", { id: "detail-advice", class: "advice", hidden: "" }, el("h2", { class: "cap", text: "What should I do?" }), el("ul", { id: "detail-advice-list" })),
       el("pre", { class: "highlight", id: "detail-hl" }), el("div", { id: "detail-findings" }));
+    renderAdvice($("detail-advice"), $("detail-advice-list"), r);
     renderHighlight($("detail-hl"), r.highlighted_text);
     renderFindings($("detail-findings"), r.findings);
   } catch (err) { $("detail-id").textContent = "#" + id; body.replaceChildren(el("div", { class: "error", text: "Could not load entry: " + err.message })); }

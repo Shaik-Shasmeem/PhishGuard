@@ -33,7 +33,9 @@ Every result contains:
 - a **verdict** in words (Safe / Suspicious / Malicious), not colour alone;
 - a **risk score** from 0 to 100, shown as a meter with the two thresholds marked;
 - **highlighted reasons**: the analysed text with `<mark>` spans you can hover for the reason;
-- a **findings table** grouped by layer, with evidence and weight for each finding.
+- a **findings table** grouped by layer, with evidence and weight for each finding;
+- a **"What should I do?"** box with 2-4 plain-language tips chosen from the findings (also returned as `advice` by the API). Suspicious and Malicious results always include the cybercrime.gov.in / 1930 reporting tip; Safe results carry a reminder that no tool is perfect;
+- a **"Spot the difference"** view for lookalike domains, showing the fake and real domain side by side with the differing characters marked (`paypa[1]` vs `paypa[l]`).
 
 ## Run it (Windows PowerShell)
 

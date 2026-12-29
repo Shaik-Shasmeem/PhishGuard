@@ -224,8 +224,18 @@ def _sub(url: str, piece: str) -> str:
     return url[i:i + len(piece)] if i >= 0 and piece else url
 
 
-def _f(indicator: str, evidence: str, weight: float, match: str | None, layer: str = LAYER) -> Finding:
-    return Finding(layer=layer, indicator=indicator, evidence=evidence, weight=weight, match=match)
+def _f(indicator: str, evidence: str, weight: float, match: str | None, layer: str = LAYER, **extra: str | None) -> Finding:
+    return Finding(layer=layer, indicator=indicator, evidence=evidence, weight=weight, match=match, **extra)
+
+
+def _compare_pair(tok: str, kw: str, brand: str, label: str, reg: str, is_registered_label: bool) -> tuple[str, str]:
+    """(fake, real) strings for the 'spot the difference' view. Full domains when the lookalike is the registered name."""
+    real_domains = [d for d in BRANDS[brand][1] if d.split(".")[0] == kw] or list(BRANDS[brand][1])
+    if is_registered_label and tok == label:
+        suffix = reg[len(label):]
+        same = [d for d in real_domains if d.endswith(suffix)]
+        return reg, (same or real_domains)[0]
+    return tok, kw
 
 
 # --------------------------------------------------------------------------- host-level checks
@@ -248,7 +258,7 @@ def _brand_findings(host_u: str, reg: str, layer: str) -> list[Finding]:
                     if not kind:
                         continue
                     if kind == "exact":
-                        w = 42 if in_sub else 38
+                        w = 48 if in_sub else 38
                         where = "as a subdomain of" if in_sub else "in the domain"
                         ev = f'Brand name "{kw}" ({brand}) appears {where} {reg}, which is not an official {brand} domain'
                         ind = "brand_in_subdomain" if in_sub else "brand_on_unofficial_domain"
@@ -261,9 +271,13 @@ def _brand_findings(host_u: str, reg: str, layer: str) -> list[Finding]:
                     else:
                         w, ind = 22, "brand_embedded_in_domain"
                         ev = f'"{kw}" ({brand}) is embedded in "{tok}" on unofficial domain {reg}'
+                    cmp_kw = {}
+                    if kind in ("substitution", "typo"):
+                        fake, real = _compare_pair(tok, kw, brand, label, reg, idx == len(name_labels) - 1)
+                        cmp_kw = {"compare_from": fake, "compare_to": real}
                     cur = best.get(brand)
                     if not cur or w > cur[0]:
-                        best[brand] = (w, _f(ind, ev, w, label if label in host_u else host_u, layer))
+                        best[brand] = (w, _f(ind, ev, w, label if label in host_u else host_u, layer, **cmp_kw))
     return [f for _, f in sorted(best.values(), key=lambda t: -t[0])[:2]]
 
 
@@ -409,6 +423,10 @@ def analyze_url(url: str) -> list[Finding]:
         w = 24 if len(kw) >= 3 else 18 if len(kw) == 2 else 6
         m = re.search(r"[^/?#\s]*(?:" + "|".join(map(re.escape, kw)) + r")[^/?#\s]*", sp.path + "?" + sp.query, re.I)
         findings.append(_f("misleading_path", f"Path/query contains credential-bait wording ({', '.join(kw)})", w, _sub(raw, m.group(0)) if m else raw))
+
+    # a lookalike brand domain that also asks you to log in / verify is a classic fake login page
+    if kw and any(f.indicator in {"lookalike_brand_substitution", "lookalike_brand_typo"} for f in findings):
+        findings.append(_f("lookalike_login_page", f"Lookalike brand domain {reg} combined with login/verify wording ({', '.join(kw)}): looks like a fake sign-in page", 30, _sub(raw, host)))
 
     # embedded redirect
     tail = sp.path + "?" + sp.query + ("#" + sp.fragment if sp.fragment else "")

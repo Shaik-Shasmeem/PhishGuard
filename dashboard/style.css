@@ -126,3 +126,19 @@ button.danger:disabled { opacity: .35; cursor: not-allowed; }
 .modal input { width: 100%; background: #080b0f; color: var(--text); border: 1px solid var(--line2); padding: 8px 10px; font: 14px var(--mono); }
 .modal input:focus { outline: none; border-color: var(--bad); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+/* advice + spot the difference */
+.advice { margin-bottom: 28px; padding: 14px 18px; border: 1px solid var(--line2); border-left: 4px solid var(--c, var(--accent)); background: var(--panel); }
+.advice ul { margin: 0; padding-left: 20px; }
+.advice li { margin: 4px 0; }
+.advice.suspicious { --c: var(--warn); } .advice.malicious { --c: var(--bad); } .advice.safe { --c: var(--safe); }
+.spot { margin-bottom: 16px; border: 1px solid var(--line); background: var(--panel); }
+.spot h3 { margin: 0; padding: 8px 14px; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.spot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.spot-pair > div { background: var(--panel); padding: 12px 14px; }
+.spot-pair small { display: block; font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+.spot-pair code { font: 600 20px var(--mono); word-break: break-all; }
+.spot-pair .fake small { color: var(--bad); } .spot-pair .real small { color: var(--safe); }
+.spot-pair .fake .d { background: rgba(255,93,93,.28); color: #ffb4b4; border-bottom: 2px solid var(--bad); }
+.spot-pair .real .d { background: rgba(70,211,138,.22); color: #a8f0c8; border-bottom: 2px solid var(--safe); }
+@media (max-width: 560px) { .spot-pair { grid-template-columns: 1fr; } }
