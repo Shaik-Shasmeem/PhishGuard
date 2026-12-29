@@ -51,6 +51,13 @@ def get_history(limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=
     return db.history(limit, offset, verdict)
 
 
+@app.delete("/history")
+def clear_history(confirm: str | None = None):
+    if confirm != "CLEAR":
+        raise HTTPException(400, "Refusing to delete history: pass ?confirm=CLEAR to confirm")
+    return {"deleted": db.clear_history()}
+
+
 @app.get("/history/{entry_id}")
 def get_history_entry(entry_id: int):
     entry = db.get_entry(entry_id)

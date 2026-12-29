@@ -100,3 +100,21 @@ def test_forced_type_fallbacks():
 def test_forced_email_without_headers_still_checks_every_url():
     r = analyze("Please verify now at http://192.168.1.5/login or https://paypa1-secure-login.top/x", "email")
     assert r.verdict != "safe" and {f.layer for f in r.findings} >= {"url"}
+
+
+def test_clear_history_requires_confirm(client):
+    for _ in range(3):
+        client.post("/analyze", json={"input": "http://paypa1-secure-login.top/verify"})
+    assert client.get("/stats").json()["total_analyses"] == 3
+
+    for url in ("/history", "/history?confirm=clear", "/history?confirm=yes", "/history?confirm="):
+        r = client.delete(url)
+        assert r.status_code == 400 and "confirm=CLEAR" in r.json()["detail"]
+    assert client.get("/stats").json()["total_analyses"] == 3   # nothing deleted
+
+    r = client.delete("/history?confirm=CLEAR")
+    assert r.status_code == 200 and r.json() == {"deleted": 3}
+    assert client.get("/history").json() == []
+    s = client.get("/stats").json()
+    assert s["total_analyses"] == 0 and s["by_verdict"] == {"safe": 0, "suspicious": 0, "malicious": 0}
+    assert client.delete("/history?confirm=CLEAR").json() == {"deleted": 0}

@@ -110,3 +110,19 @@ select { background: #080b0f; color: var(--text); border: 1px solid var(--line2)
 .pill.safe { --c: var(--safe); } .pill.suspicious { --c: var(--warn); } .pill.malicious { --c: var(--bad); }
 .empty { color: var(--dim); font: 12px var(--mono); padding: 8px 0; }
 @media (prefers-reduced-motion: reduce) { #meter-fill { transition: none; } }
+
+/* danger zone + modal */
+.danger-zone { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 40px; border-color: rgba(255,93,93,.35); }
+button.danger { background: transparent; border: 1px solid var(--bad); color: var(--bad); padding: 8px 16px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 2px; }
+button.danger:hover:not(:disabled) { background: var(--bad); color: #1a0505; }
+button.danger:disabled { opacity: .35; cursor: not-allowed; }
+.notice { padding: 10px 14px; border: 1px solid var(--safe); border-left-width: 4px; background: rgba(70,211,138,.08); color: var(--safe); font: 13px var(--mono); margin-bottom: 16px; }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+.modal { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--bad); border-top-width: 4px; padding: 22px; }
+.modal h2 { margin: 0 0 10px; font: 700 16px var(--mono); color: var(--bad); }
+.modal p { margin: 0 0 16px; }
+.modal label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+.modal code { color: var(--text); font-weight: 700; }
+.modal input { width: 100%; background: #080b0f; color: var(--text); border: 1px solid var(--line2); padding: 8px 10px; font: 14px var(--mono); }
+.modal input:focus { outline: none; border-color: var(--bad); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }

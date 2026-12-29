@@ -56,6 +56,12 @@ def history(limit: int = 50, offset: int = 0, verdict: str | None = None) -> lis
         return [dict(r) for r in c.execute(q, args)]
 
 
+def clear_history() -> int:
+    """Delete every history row; returns how many were deleted."""
+    with closing(_conn()) as c, c:
+        return c.execute("DELETE FROM history").rowcount
+
+
 def get_entry(entry_id: int) -> dict | None:
     with closing(_conn()) as c:
         r = c.execute("SELECT * FROM history WHERE id = ?", (entry_id,)).fetchone()

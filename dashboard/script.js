@@ -215,3 +215,53 @@ async function openEntry(id) {
 }
 $("detail-close").onclick = () => { $("detail").hidden = true; };
 $("refresh").onclick = loadDashboard;
+
+/* ---------- clear history (modal, type CLEAR to confirm) ---------- */
+let lastFocus = null, noticeTimer = null;
+function closeModal() { $("modal").hidden = true; if (lastFocus) lastFocus.focus(); }
+async function openModal() {
+  lastFocus = document.activeElement;
+  $("modal-error").hidden = true;
+  $("modal-input").value = "";
+  $("modal-delete").disabled = true;
+  let n = "all";
+  try { n = (await api("/stats")).total_analyses; } catch (_) {}
+  $("modal-desc").textContent = n === "all"
+    ? "This will permanently delete all saved analyses. It cannot be undone."
+    : `This will permanently delete ${n} ${n === 1 ? "analysis" : "analyses"}. It cannot be undone.`;
+  $("modal").hidden = false;
+  $("modal-input").focus();
+}
+$("clear-btn").onclick = openModal;
+$("modal-cancel").onclick = closeModal;
+$("modal").addEventListener("mousedown", (e) => { if (e.target === $("modal")) closeModal(); });
+$("modal-input").addEventListener("input", () => { $("modal-delete").disabled = $("modal-input").value !== "CLEAR"; });
+$("modal-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("modal-delete").disabled) $("modal-delete").click(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("modal").hidden) closeModal();
+  if (e.key === "Tab" && !$("modal").hidden) { // keep focus inside the dialog
+    const f = [...$("modal").querySelectorAll("input, button:not(:disabled)")];
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+$("modal-delete").onclick = async () => {
+  if ($("modal-input").value !== "CLEAR") return;
+  $("modal-delete").disabled = true;
+  try {
+    const r = await api("/history?confirm=CLEAR", { method: "DELETE" });
+    closeModal();
+    $("detail").hidden = true;
+    await loadDashboard();
+    const note = $("notice");
+    note.textContent = `History cleared (${r.deleted} ${r.deleted === 1 ? "analysis" : "analyses"} deleted)`;
+    note.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { note.hidden = true; }, 6000);
+  } catch (e) {
+    $("modal-error").textContent = "Could not clear history: " + e.message;
+    $("modal-error").hidden = false;
+    $("modal-delete").disabled = $("modal-input").value !== "CLEAR";
+  }
+};
