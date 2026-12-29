@@ -23,7 +23,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         40.0,
         "Asks for sensitive credentials or OTP",
         re.compile(
-            r"\b(?:(?:share|enter|submit|send|confirm|provide|verify)\s+(?:your\s+)?(?:otp|one[- ]time password|pin|cvv|mpin|password|passcode|seed phrase|private key|aadhaar|pan)|otp|one[- ]time password|cvv|mpin|seed phrase|private key|kyc\s*(?:update|verify|expire\w*|pending))\b",
+            r"\b(?:(?:share|enter|submit|send|confirm|provide|verify)\s+(?:your\s+)?(?:otps?|one[- ]time\s+passwords?|pins?|cvvs?|mpins?|passwords?|passcodes?|seed\s+phrases?|private\s+keys?|aadhaar|pan)|otps?|one[- ]time\s+passwords?|cvvs?|mpins?|seed\s+phrases?|private\s+keys?|kyc\s*(?:updates?|verif\w*|expire\w*|pending))\b",
             re.IGNORECASE,
         ),
     ),
@@ -33,7 +33,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         38.0,
         "Threatens account suspension, legal action, or service cut-off",
         re.compile(
-            r"\b(?:account\s+(?:will\s+be\s+)?(?:blocked|suspended|locked|deactivated|closed)|legal\s+action|arrest\s+warrant|court\s+(?:notice|summons)|police\s+(?:notice|case)|power\s+cut|freeze\s+account|penalty)\b",
+            r"\b(?:accounts?\s+(?:(?:will\s+(?:be|get)|is|has\s+been)\s+)?(?:blocked|suspended|locked|deactivated|closed|on\s+hold)|legal\s+actions?|arrest\s+warrants?|court\s+(?:notices?|summons)|police\s+(?:notices?|cases?)|power\s+(?:will\s+(?:be|get)|is\s+being|has\s+been)\s+(?:cut|disconnected)|freeze\s+accounts?|penalt(?:y|ies))\b",
             re.IGNORECASE,
         ),
     ),
@@ -43,7 +43,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         32.0,
         "Requests money, UPI payment, fee, or gift card",
         re.compile(
-            r"\b(?:pay\s+(?:rs\.?|inr|\$)?\s*\d+|processing\s+fee|registration\s+fee|gift\s*card|wire\s+transfer|upi\s+(?:pin|link)|crypto\s+airdrop|wallet\s+connect|scan\s+qr)\b",
+            r"\b(?:pay\s+(?:rs\.?|inr|\$)?\s*\d+|processing\s+fees?|registration\s+fees?|gift\s*cards?|wire\s+transfers?|upi\s+(?:pins?|links?)|crypto\s+airdrops?|wallet\s+connect|scan\s+qrs?)\b",
             re.IGNORECASE,
         ),
     ),
@@ -53,7 +53,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         20.0,
         "Uses urgency or deadline pressure",
         re.compile(
-            r"\b(?:urgent(?:ly)?|immediately|within\s+\d+\s+(?:hours?|mins?|minutes?)|last\s+warning|final\s+notice|expires?\s+(?:today|tonight|soon)|act\s+now)\b",
+            r"\b(?:urgent(?:ly)?|immediately|within\s+\d+\s+(?:hours?|mins?|minutes?)|last\s+warnings?|final\s+notices?|expires?\s+(?:today|tonight|soon)|act\s+now)\b",
             re.IGNORECASE,
         ),
     ),
@@ -63,7 +63,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         25.0,
         "Offers an unrealistic prize, lottery, cashback, or job",
         re.compile(
-            r"\b(?:won\s+(?:a\s+|an\s+)?(?:iphone|lottery|prize|reward)|lucky\s+draw|congratulations.*(?:claim|won)|work\s+from\s+home.*(?:earn|daily)|cashback\s+of\s+(?:rs\.?|inr)?\s*\d+)\b",
+            r"\b(?:won\s+(?:a\s+|an\s+)?(?:iphones?|lotter(?:y|ies)|prizes?|rewards?)|lucky\s+draws?|congratulations.*(?:claim|won)|work\s+from\s+home.*(?:earn|daily)|cashbacks?\s+of\s+(?:rs\.?|inr)?\s*\d+)\b",
             re.IGNORECASE,
         ),
     ),
@@ -73,7 +73,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         8.0,
         "Uses a generic greeting instead of your name",
         re.compile(
-            r"\b(?:dear\s+(?:customer|user|valued\s+member|account\s+holder))\b",
+            r"\b(?:dear\s+(?:customers?|users?|valued\s+members?|account\s+holders?))\b",
             re.IGNORECASE,
         ),
     ),
@@ -83,7 +83,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         35.0,
         "Contains a common Hindi/Telugu/Hinglish scam phrase",
         re.compile(
-            r"\b(?:khata\s+(?:band|block)|turant\s+otp|upi\s+pin\s+darj|paise\s+bhejo|account\s+block\s+avthundi|ventane\s+otp|lottery\s+lo|fee\s+kattandi|refund\s+kosam)\b",
+            r"\b(?:khata\s+(?:band|block)|turant\s+otps?|upi\s+pin\s+darj|paise\s+bhejo|account\s+block\s+avthundi|ventane\s+otps?|lottery\s+lo|fee\s+kattandi|refund\s+kosam)\b",
             re.IGNORECASE,
         ),
     ),
@@ -103,6 +103,8 @@ _SAFE_CONTEXT_RE = re.compile(
     r"\b(?:do\s+not\s+share|never\s+share|out\s+for\s+delivery|delivered|invoice\s+#|form\s+26as|bbps|calendar\s+invite|received\s+a\s+password\s+reset\s+request|credited\s+to|debited\s+at|available\s+balance)\b",
     re.IGNORECASE,
 )
+
+_HIGH_RISK_INDICATORS = {"threat_action", "payment_request", "urgency"}
 
 _MODEL_CACHE: dict[str, object] = {}
 
@@ -200,22 +202,14 @@ def analyze_message(
         has_safe_context = bool(_SAFE_CONTEXT_RE.search(text))
         matched_indicators: set[str] = set()
 
+        # Pass 1: collect all rule matches with base weights
         for layer, indicator, base_weight, reason, pattern in _RULES:
             match = pattern.search(text)
             if not match:
                 continue
 
             matched_text = match.group(0).strip()
-            weight = base_weight
-
-            if indicator == "brand_impersonation" and has_safe_context:
-                weight *= 0.35
-            elif indicator == "credential_request" and has_safe_context:
-                weight *= 0.25
-            elif indicator == "urgency" and normalized_type == "sms" and has_safe_context:
-                weight *= 0.5
-
-            clamped = _clamp_weight(weight)
+            clamped = _clamp_weight(base_weight)
             if clamped > 0.0:
                 findings.append(
                     Finding(
@@ -228,10 +222,35 @@ def analyze_message(
                 )
                 matched_indicators.add(indicator)
 
+        # Pass 2: apply safe-context dampening ONLY if no high-risk indicator is present
+        has_high_risk = bool(matched_indicators & _HIGH_RISK_INDICATORS)
+        if has_safe_context and not has_high_risk:
+            for f in findings:
+                if f.indicator == "brand_impersonation":
+                    f.weight = _clamp_weight(f.weight * 0.35)
+                elif f.indicator == "credential_request":
+                    f.weight = _clamp_weight(f.weight * 0.25)
+
+        # Pass 3: combo finding for credential_request + (threat_action or payment_request)
+        if "credential_request" in matched_indicators and (
+            "threat_action" in matched_indicators or "payment_request" in matched_indicators
+        ):
+            findings.append(
+                Finding(
+                    layer="message_content",
+                    indicator="combo",
+                    evidence="Combines a credential request with a threat or payment demand",
+                    weight=30.0,
+                    match=None,
+                )
+            )
+
+        # Pass 4: optional ML layer
         resolved_model = _resolve_model_path(model_path)
         ml_item = _ml_finding(text, resolved_model)
         if ml_item is not None:
-            if not matched_indicators and has_safe_context and ml_item.weight < 25.0:
+            only_brand = matched_indicators == {"brand_impersonation"}
+            if (not matched_indicators and has_safe_context and ml_item.weight < 25.0) or (only_brand and ml_item.weight < 25.0):
                 ml_item.weight = _clamp_weight(ml_item.weight * 0.4, cap=50.0)
             if ml_item.weight > 0.0:
                 findings.append(ml_item)
