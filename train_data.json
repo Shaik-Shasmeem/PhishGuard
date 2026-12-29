@@ -1,0 +1,66 @@
+[
+  {
+    "text": "URGENT: Your SBI account will be suspended today. Share your OTP immediately.",
+    "label": 1
+  },
+  {
+    "text": "Dear customer, your KYC update is pending. Verify your PAN and CVV to avoid freeze.",
+    "label": 1
+  },
+  {
+    "text": "Congratulations! You won an iPhone 16 lucky draw. Pay Rs 499 registration fee to claim.",
+    "label": 1
+  },
+  {
+    "text": "Final notice: Police case filed against you. Pay Rs 2500 penalty or face arrest warrant.",
+    "label": 1
+  },
+  {
+    "text": "Aapka bank khata band ho jayega. Turant OTP bhejein.",
+    "label": 1
+  },
+  {
+    "text": "Mee SBI bank account block avthundi. Ventane OTP cheppandi.",
+    "label": 1
+  },
+  {
+    "text": "Work from home and earn daily Rs 5000. Scan QR code to activate wallet.",
+    "label": 1
+  },
+  {
+    "text": "Your HDFC card is locked. Enter MPIN and password to restore access.",
+    "label": 1
+  },
+  {
+    "text": "Your order #4821 is out for delivery today. Track it in the Amazon app.",
+    "label": 0
+  },
+  {
+    "text": "Invoice #INV-902 for your cloud hosting plan is attached. No action needed.",
+    "label": 0
+  },
+  {
+    "text": "Rs 1,250 debited at DMart Vijayawada. Available balance: Rs 18,400. Never share your OTP.",
+    "label": 0
+  },
+  {
+    "text": "Reminder: AI Lab record submission is due Friday at 2 PM. Reply if you need help.",
+    "label": 0
+  },
+  {
+    "text": "Your electricity bill of Rs 940 was paid via BBPS. Thank you for using our service.",
+    "label": 0
+  },
+  {
+    "text": "Calendar invite: Team sync tomorrow at 10 AM to review the dashboard PR.",
+    "label": 0
+  },
+  {
+    "text": "Form 26AS statement is ready for download on the official portal. Do not share credentials.",
+    "label": 0
+  },
+  {
+    "text": "Meeting notes from today's standup are posted in the channel.",
+    "label": 0
+  }
+]
