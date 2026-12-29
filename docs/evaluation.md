@@ -11,15 +11,15 @@ Generated 2026-12-29 by `scripts/evaluate.py` from `tests/dataset.json`.
 | | Predicted phishing | Predicted legit |
 |---|---:|---:|
 | **Actually phishing** | 40 (TP) | 3 (FN) |
-| **Actually legit** | 2 (FP) | 41 (TN) |
+| **Actually legit** | 1 (FP) | 42 (TN) |
 
 | Metric | Value |
 |---|---:|
-| Accuracy | 94.2% |
-| Precision | 95.2% |
+| Accuracy | 95.3% |
+| Precision | 97.6% |
 | Recall | 93.0% |
-| F1 | 94.1% |
-| False-positive rate | 4.7% |
+| F1 | 95.2% |
+| False-positive rate | 2.3% |
 | False-negative rate | 7.0% |
 
 ### Per technique
@@ -59,7 +59,7 @@ Generated 2026-12-29 by `scripts/evaluate.py` from `tests/dataset.json`.
 | lookalike_url | 1 | 1 | 100.0% |
 | mfa_reset | 1 | 0 | 0.0% |
 | newsletter | 1 | 1 | 100.0% |
-| otp_info | 4 | 2 | 50.0% |
+| otp_info | 4 | 3 | 75.0% |
 | otp_warning | 1 | 1 | 100.0% |
 | parcel_scam | 1 | 1 | 100.0% |
 | password_reset | 1 | 1 | 100.0% |
@@ -85,7 +85,7 @@ Generated 2026-12-29 by `scripts/evaluate.py` from `tests/dataset.json`.
 | wire_transfer | 1 | 1 | 100.0% |
 | work_email | 1 | 1 | 100.0% |
 
-### Misclassified (5)
+### Misclassified (4)
 
 - **6**, false negative (missed phishing): technique `credential_harvest`, verdict **safe**, score **20**, top findings: `urgency` (20)
   > Action Required  Confirm your account password within 24 hours to avoid suspension.
@@ -93,8 +93,6 @@ Generated 2026-12-29 by `scripts/evaluate.py` from `tests/dataset.json`.
   > Congratulations! You won Rs 25,000 cashback. Claim reward now.
 - **14**, false negative (missed phishing): technique `mfa_reset`, verdict **safe**, score **0**, top findings: none
   > Security Notice  Someone requested a login approval. Enter your verification code.
-- **60**, false positive (legit flagged): technique `otp_info`, verdict **suspicious**, score **40**, top findings: `credential_request` (40)
-  > Your OTP for Swiggy login is 892341. Valid 5 min.
 - **62**, false positive (legit flagged): technique `otp_info`, verdict **suspicious**, score **40**, top findings: `credential_request` (40)
   > Use OTP 334812 to complete your IRCTC ticket booking. Valid for 15 minutes.
 
