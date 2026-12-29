@@ -14,8 +14,8 @@ Each layer returns *findings* (indicator, human-readable evidence, weight 0-100)
 |---|---|---|---|
 | 1 | **URL** | lookalike and typosquatted domains (`paypa1`), IP-address hosts, suspicious TLDs, link shorteners, punycode / odd characters, misleading paths, plain HTTP | working |
 | 2 | **Email sender** | display name vs. real sender domain, Reply-To mismatch, link text that shows one address but points to another, failed SPF/DKIM/DMARC results | working |
-| 3 | **Message content** | urgency and threats, requests for OTP/PIN/CVV, KYC and prize lures, impersonation wording | working (`app/message_analyzer.py`, contract in `docs/CONTRACT.md`) |
-| 4 | **ML** | a trained classifier whose output joins the other findings as the `ml` layer | trainer in progress, no model in the repo yet |
+| 3 | **Message content** | urgency and threats, requests for OTP/PIN/CVV, KYC and prize lures, impersonation wording, **digital-arrest scams** (fake police/CBI/courier "stay on the call" threats), **Telugu/Hindi scam phrases** (including Hinglish) | working (`app/message_analyzer.py`, contract in `docs/CONTRACT.md`) |
+| 4 | **ML** | a TF-IDF + logistic-regression text classifier (`models/phish_tfidf_lr.joblib`) whose output joins the other findings as the `ml` layer; its weight is capped at 50, so it can never outweigh the rules on its own | working |
 
 If you force an input type that clearly doesn't match the text (a bare URL sent as "email", or an "email" without headers), PhishGuard falls back to auto-detection, and URL checks always run on every URL found.
 
@@ -101,25 +101,40 @@ For emails, send the raw text including `From:`, `Reply-To:` and `Subject:` head
 ## Tests and evaluation
 
 ```powershell
-python -m pytest -q                                            # unit + API tests
+python -m pytest -q                                            # unit + API tests (83 tests)
 python scripts/evaluate.py --dataset tests/dataset_sample.json # writes docs/evaluation.md
-python scripts/evaluate.py                                     # uses tests/dataset.json once it exists
+python scripts/evaluate.py                                     # uses tests/dataset.json (86 examples)
 ```
 
 The evaluation script runs every labelled example through the pipeline and writes `docs/evaluation.md`: confusion matrix, accuracy, precision, recall, F1, false-positive and false-negative rates, results per technique, and every misclassified example with its score and top findings. It reports two readings: *lenient* (Suspicious and Malicious both count as phishing) and *strict* (only Malicious counts).
 
 ## Results
 
-See [`docs/evaluation.md`](docs/evaluation.md).
+Measured by `python scripts/evaluate.py` on `tests/dataset.json`: **86 examples** (43 phishing, 43 legit). Full per-technique results and every misclassified example are in [`docs/evaluation.md`](docs/evaluation.md).
+
+| Metric | Lenient (Suspicious + Malicious = phishing) | Strict (only Malicious = phishing) |
+|---|---:|---:|
+| Accuracy | 96.5% | 64.0% |
+| Precision | 100.0% | 100.0% |
+| Recall | 93.0% | 27.9% |
+| F1 | 96.4% | 43.6% |
+| False-positive rate | 0.0% | 0.0% |
+| False-negative rate | 7.0% | 72.1% |
+| Confusion matrix (TP / FN / FP / TN) | 40 / 3 / 0 / 43 | 12 / 31 / 0 / 43 |
+
+How to read this:
+
+- **No legitimate example was flagged under either reading.** The strict reading is low on recall because most phishing lands in *Suspicious* (score 30-64) rather than *Malicious* (65+), so it is a measure of how often we are fully confident, not of how often we notice something.
+- **Three phishing examples were missed** in the lenient reading: a "confirm your account password within 24 hours" message, a cashback/prize lure, and a "login approval, enter your verification code" notice. All three are short and have no link.
+- **Honest caveat:** the dataset was written by the team, not collected from real traffic, and the finding weights and thresholds were tuned while looking at similar examples. These numbers are therefore optimistic and should not be read as accuracy on real-world messages.
 
 ## Limitations
 
 - **Offline only.** There are no reputation lookups: no Google Safe Browsing, VirusTotal, WHOIS/domain-age or live DNS. A brand-new malicious domain with no lookalike or structural tell will not be caught by the URL layer, and a long-lived bad domain is not recognised as bad.
 - **Hand-tuned weights.** Finding weights and the 30 / 65 thresholds were set by hand, not learned from data, and were adjusted while looking at examples similar to the ones in the sample set. Treat reported accuracy as optimistic.
 - **Phishing on legitimate platforms passes the URL layer.** A credential-harvesting page on Google Forms, a Notion or GitHub page, or a Microsoft/Firebase-hosted site has a trustworthy domain, so URL checks find nothing. Only the message wording or sender checks can flag it.
-- **Small dataset.** The included sample has 10 examples, and the real dataset is still to arrive. With so few examples one case moves a rate by many points, so the results are a smoke test and not a benchmark.
-- **The ML layer is not active until a model is trained.** The trainer exists, but there is no trained model file in the repo (`*.joblib` is git-ignored), so the `ml` layer adds no findings yet. Wording checks (layer 3) are rule-based.
-- **English and Indian-brand focus.** Wording checks and the brand list are not designed for other languages.
+- **Small, self-written dataset.** The evaluation set has 86 examples written by the team, not real-world traffic, and the weights were tuned on similar examples. With so few examples one case moves a rate by more than a point, so the results are a smoke test and not a benchmark.
+- **Language coverage is partial.** Wording checks cover English plus a list of common Hindi, Telugu and Hinglish scam phrases. Free-form sentences in other languages, or in Telugu/Hindi outside those phrases, are not understood, and the brand list is India-focused.
 - **Email handling is basic.** It parses pasted raw text. It does not fetch attachments or follow redirects, and it can't verify SPF/DKIM/DMARC itself, only read the results already recorded in the headers.
 
 ## Layout
@@ -129,7 +144,7 @@ See [`docs/evaluation.md`](docs/evaluation.md).
 | `app/schemas.py` | shared Pydantic contract (`Finding`, `AnalysisResult`) |
 | `app/url_analyzer.py` | URL extraction and all URL checks |
 | `app/email_parser.py` | raw-email parsing; display-name, Reply-To and link-text mismatch |
-| `app/message_analyzer.py` | message-content layer (rule-based; optional ML hook), see `docs/CONTRACT.md` |
+| `app/message_analyzer.py` | message-content layer (rules plus the ML classifier), see `docs/CONTRACT.md` |
 | `app/scoring.py` | findings to score, verdict and highlighted text |
 | `app/pipeline.py` | type detection, runs the layers, scores |
 | `app/db.py`, `app/main.py` | SQLite history and FastAPI endpoints |
