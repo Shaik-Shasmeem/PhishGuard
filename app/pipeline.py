@@ -20,6 +20,20 @@ def detect_type(text: str) -> str:
     return "sms"
 
 
+def resolve_type(text: str, requested: str = "auto") -> str:
+    """Honour a forced input_type only when the text plausibly matches it; otherwise auto-detect."""
+    detected = detect_type(text)
+    if requested == "auto" or requested == detected:
+        return detected
+    if requested == "email":
+        return "email" if email_parser.looks_like_email(text.strip()) else detected   # no headers -> not an email
+    if requested == "url":
+        return detected                                                                 # multi-word text isn't a bare URL
+    if requested == "sms":
+        return "email" if detected == "email" else "sms"                                # SMS is the catch-all text type
+    return detected
+
+
 def _message_findings(text: str, input_type: str) -> list[Finding]:
     try:
         return list(message_analyzer.analyze_message(text, input_type) or [])
@@ -29,12 +43,11 @@ def _message_findings(text: str, input_type: str) -> list[Finding]:
 
 
 def analyze(text: str, input_type: str = "auto", thresholds: Thresholds | None = None) -> AnalysisResult:
-    if input_type == "auto":
-        input_type = detect_type(text)
+    input_type = resolve_type(text, input_type)
 
     findings: list[Finding] = []
     if input_type == "url":
-        findings += url_analyzer.analyze_text_urls(text) or url_analyzer.analyze_url(text.strip())
+        findings += url_analyzer.analyze_text_urls(text) or url_analyzer.analyze_url(text.strip())  # bare URL / domain
     elif input_type == "email":
         p = email_parser.parse_email(text)
         findings += email_parser.analyze_email_headers(p)

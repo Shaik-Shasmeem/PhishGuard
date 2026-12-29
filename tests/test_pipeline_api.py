@@ -81,3 +81,22 @@ def test_dashboard_served(client):
     assert c.get("/dashboard/script.js").status_code == 200
     assert c.get("/dashboard/style.css").status_code == 200
     assert c.get("/stats").status_code == 200  # API routes unaffected by the mount
+
+
+def test_forced_email_on_bare_url_still_flagged():
+    r = analyze("http://paypa1-secure-login.top/verify/account", "email")
+    assert r.verdict == "malicious"
+    assert r.input_type == "url"  # fell back to auto-detection
+
+
+def test_forced_type_fallbacks():
+    assert analyze("Your SBI KYC expires today http://sbi-kyc.xyz", "url").input_type == "sms"
+    assert analyze(PHISH_EMAIL, "sms").input_type == "email"
+    assert analyze("hello there", "email").input_type == "sms"
+    # a correctly forced type is honoured
+    assert analyze(GOOD_EMAIL, "email").input_type == "email"
+
+
+def test_forced_email_without_headers_still_checks_every_url():
+    r = analyze("Please verify now at http://192.168.1.5/login or https://paypa1-secure-login.top/x", "email")
+    assert r.verdict != "safe" and {f.layer for f in r.findings} >= {"url"}

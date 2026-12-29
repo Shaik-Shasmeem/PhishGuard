@@ -1,0 +1,22 @@
+[
+  {"id": "p1", "input_type": "url", "label": "phishing", "technique": "lookalike_domain",
+   "input": "http://paypa1-secure-login.top/verify/account"},
+  {"id": "p2", "input_type": "url", "label": "phishing", "technique": "ip_address_url",
+   "input": "http://192.168.44.12/login/update.php"},
+  {"id": "p3", "input_type": "sms", "label": "phishing", "technique": "kyc_sms",
+   "input": "Dear SBI customer, your YONO account will be blocked today. Update your KYC immediately at http://sbi-kyc-update.xyz/login and share the OTP to avoid suspension."},
+  {"id": "p4", "input_type": "email", "label": "phishing", "technique": "display_name_spoof",
+   "input": "From: \"Amazon Support\" <order-update@mail-secure-help.top>\nTo: you@example.com\nSubject: Action required: your Amazon account is on hold\nContent-Type: text/plain\n\nDear customer,\n\nWe could not verify your payment method. Confirm your card details within 24 hours at http://amazon-verify-account.top/login or your account will be closed.\n"},
+  {"id": "p5", "input_type": "email", "label": "phishing", "technique": "link_text_mismatch",
+   "input": "From: \"PayPal Support\" <service@paypa1-alerts.top>\nReply-To: help.desk.99@gmail.com\nSubject: Your account is limited\nContent-Type: text/html\n\n<p>Please <a href=\"http://paypa1-alerts.top/verify/login\">www.paypal.com/myaccount</a> to restore access.</p>\n"},
+  {"id": "l1", "input_type": "sms", "label": "legit", "technique": "bank_otp",
+   "input": "123456 is your OTP for login to HDFC Bank NetBanking. Valid for 5 minutes. Do not share this OTP with anyone. Bank staff will never ask for it."},
+  {"id": "l2", "input_type": "email", "label": "legit", "technique": "delivery_notice",
+   "input": "From: \"Flipkart\" <noreply@flipkart.com>\nTo: you@example.com\nSubject: Your order has shipped\nContent-Type: text/plain\n\nHi, your order #OD123456 has shipped and arrives on Friday.\nTrack it at https://www.flipkart.com/account/orders\n"},
+  {"id": "l3", "input_type": "url", "label": "legit", "technique": "plain_url",
+   "input": "https://www.wikipedia.org/wiki/Phishing"},
+  {"id": "l4", "input_type": "sms", "label": "legit", "technique": "friend_message",
+   "input": "Hey, running 10 mins late. Can you grab me a coffee? See you at the cafe."},
+  {"id": "l5", "input_type": "sms", "label": "legit", "technique": "bank_debit_alert",
+   "input": "Rs 1,250.00 debited from A/c XX4321 on 12-Dec at SWIGGY. Avl bal Rs 8,402.10. Not you? Call the number on the back of your card. -SBI"}
+]
