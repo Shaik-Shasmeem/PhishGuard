@@ -13,6 +13,8 @@ const EXAMPLES = [
   { tag: "url", label: "IP-address URL", type: "auto", text: "http://192.168.44.12/login/update.php" },
   { tag: "sms", label: "SBI KYC SMS", type: "sms",
     text: "Dear SBI customer, your YONO account will be blocked today. Update your KYC immediately at http://sbi-kyc-update.xyz/login and share the OTP to avoid suspension." },
+  { tag: "sms", label: "No-link OTP scam SMS", type: "sms",
+    text: "Your SBI account is blocked. Share the OTP sent to your mobile to reactivate immediately." },
   { tag: "email", label: "Fake Amazon email", type: "email",
     text: 'From: "Amazon Support" <order-update@mail-secure-help.top>\nTo: you@example.com\nSubject: Action required: your Amazon account is on hold\nContent-Type: text/plain\n\nDear customer,\n\nWe could not verify your payment method. Confirm your card details within 24 hours at http://amazon-verify-account.top/login or your account will be closed.\n\nAmazon Support' },
   { tag: "sms", label: "Legit bank OTP", type: "sms",

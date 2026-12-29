@@ -14,8 +14,8 @@ Each layer returns *findings* (indicator, human-readable evidence, weight 0-100)
 |---|---|---|---|
 | 1 | **URL** | lookalike and typosquatted domains (`paypa1`), IP-address hosts, suspicious TLDs, link shorteners, punycode / odd characters, misleading paths, plain HTTP | working |
 | 2 | **Email sender** | display name vs. real sender domain, Reply-To mismatch, link text that shows one address but points to another, failed SPF/DKIM/DMARC results | working |
-| 3 | **Message content** | urgency and threats, requests for OTP/PIN/CVV, KYC and prize lures, impersonation wording | interface and contract done (`docs/CONTRACT.md`); analyser being delivered by S. Bhavyasri, **currently a stub that returns no findings** |
-| 4 | **ML** | a trained classifier whose output joins the other findings as the `ml` layer | being delivered by S. Bhavyasri, **not yet in the repo** |
+| 3 | **Message content** | urgency and threats, requests for OTP/PIN/CVV, KYC and prize lures, impersonation wording | working (`app/message_analyzer.py`, contract in `docs/CONTRACT.md`) |
+| 4 | **ML** | a trained classifier whose output joins the other findings as the `ml` layer | trainer in progress, no model in the repo yet |
 
 If you force an input type that clearly doesn't match the text (a bare URL sent as "email", or an "email" without headers), PhishGuard falls back to auto-detection, and URL checks always run on every URL found.
 
@@ -69,7 +69,7 @@ Static files in `dashboard/` served by FastAPI. There is no build step and no ex
 **Analyse page**
 - large input box with an auto / url / email / sms selector;
 - verdict stamp, risk meter, highlighted text with hover reasons, findings table grouped by layer;
-- six one-click examples: a lookalike-domain URL, an IP-address URL, an SBI KYC SMS, a fake Amazon email with a display-name mismatch, a legitimate bank OTP SMS and a legitimate delivery email.
+- seven one-click examples: a lookalike-domain URL, an IP-address URL, an SBI KYC SMS, a no-link SBI OTP scam SMS (shows the message layer working without any URL), a fake Amazon email with a display-name mismatch, a legitimate bank OTP SMS and a legitimate delivery email.
 
 **Dashboard page**
 - verdict counts, average risk and a risk-score distribution chart (plain SVG);
@@ -115,7 +115,7 @@ See [`docs/evaluation.md`](docs/evaluation.md).
 - **Hand-tuned weights.** Finding weights and the 30 / 65 thresholds were set by hand, not learned from data, and were adjusted while looking at examples similar to the ones in the sample set. Treat reported accuracy as optimistic.
 - **Phishing on legitimate platforms passes the URL layer.** A credential-harvesting page on Google Forms, a Notion or GitHub page, or a Microsoft/Firebase-hosted site has a trustworthy domain, so URL checks find nothing. Only the message wording or sender checks can flag it.
 - **Small dataset.** The included sample has 10 examples, and the real dataset is still to arrive. With so few examples one case moves a rate by many points, so the results are a smoke test and not a benchmark.
-- **Message and ML layers are not merged yet.** Until they are, SMS and email wording (urgency, OTP requests, KYC lures) contributes no score. Verdicts for SMS currently rest on the URLs inside them.
+- **The ML layer is not active until a model is trained.** The trainer exists, but there is no trained model file in the repo (`*.joblib` is git-ignored), so the `ml` layer adds no findings yet. Wording checks (layer 3) are rule-based.
 - **English and Indian-brand focus.** Wording checks and the brand list are not designed for other languages.
 - **Email handling is basic.** It parses pasted raw text. It does not fetch attachments or follow redirects, and it can't verify SPF/DKIM/DMARC itself, only read the results already recorded in the headers.
 
@@ -126,7 +126,7 @@ See [`docs/evaluation.md`](docs/evaluation.md).
 | `app/schemas.py` | shared Pydantic contract (`Finding`, `AnalysisResult`) |
 | `app/url_analyzer.py` | URL extraction and all URL checks |
 | `app/email_parser.py` | raw-email parsing; display-name, Reply-To and link-text mismatch |
-| `app/message_analyzer.py` | message-content layer (stub for now), see `docs/CONTRACT.md` |
+| `app/message_analyzer.py` | message-content layer (rule-based; optional ML hook), see `docs/CONTRACT.md` |
 | `app/scoring.py` | findings to score, verdict and highlighted text |
 | `app/pipeline.py` | type detection, runs the layers, scores |
 | `app/db.py`, `app/main.py` | SQLite history and FastAPI endpoints |
