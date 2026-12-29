@@ -23,6 +23,12 @@ const EXAMPLES = [
     text: 'From: "Flipkart" <noreply@flipkart.com>\nTo: you@example.com\nSubject: Your order has shipped\nContent-Type: text/plain\n\nHi, your order #OD123456 has shipped and arrives on Friday.\nTrack it at https://www.flipkart.com/account/orders' },
 ];
 
+/* ---------- language (EN / తెలుగు / हिंदी) ---------- */
+const LANG_KEY = "phishguard.lang", LANGS = ["en", "te", "hi"];
+let lang = "en", I18N = null, lastResult = null;
+try { const v = localStorage.getItem(LANG_KEY); if (LANGS.includes(v)) lang = v; } catch (_) {}
+const T = (id, fallback = "") => { const m = I18N && I18N.messages[id]; return (m && (m[lang] || m.en)) || fallback; };
+
 /* ---------- helpers ---------- */
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -41,6 +47,7 @@ async function api(path, opts) {
   }
   return r.json();
 }
+const i18nReady = api("/advice/i18n").then((t) => { I18N = t; }).catch(() => {}); // English from the result still works if this fails
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
 /* highlighted_text is server-escaped HTML containing only <mark title>.
@@ -81,13 +88,23 @@ for (const ex of EXAMPLES) {
   $("example-list").append(b);
 }
 
-function renderResult(r) {
+function paintVerdict(r) {
   const v = VERDICT[r.verdict] || VERDICT.safe;
   const box = $("verdict");
   box.className = "verdict " + r.verdict;
+  const sentence = el("div", { class: "sub", lang, text: T("verdict_" + r.verdict, v.sub) });
   box.replaceChildren(el("div", { class: "glyph", "aria-hidden": "true", text: v.glyph }),
-    el("div", { class: "word", text: r.verdict }), el("div", { class: "sub", text: v.sub }),
+    el("div", { class: "word", text: r.verdict }), sentence,
     el("div", { class: "sub", text: "Detected as: " + r.input_type }));
+  const rb = $("report-btn");
+  rb.textContent = T("download_report", "Download report");
+  rb.lang = lang;
+  rb.hidden = !r.history_id;
+}
+
+function renderResult(r) {
+  lastResult = r;
+  paintVerdict(r);
   $("score").textContent = r.risk_score;
   const m = $("meter");
   m.setAttribute("aria-valuenow", r.risk_score);
@@ -96,20 +113,37 @@ function renderResult(r) {
   $("meter-fill").style.width = clamp(r.risk_score, 0, 100) + "%";
   $("tick-s").style.left = THRESH.suspicious + "%";
   $("tick-m").style.left = THRESH.malicious + "%";
-  renderAdvice($("advice"), $("advice-list"), r);
+  renderAdvice($("advice"), $("advice-list"), r, $("advice-h"));
   renderHighlight($("highlight"), r.highlighted_text);
   renderFindings($("findings"), r.findings);
   $("findings-count").textContent = r.findings.length + " total";
   $("result").hidden = false;
 }
 
-function renderAdvice(box, list, r) {
+function renderAdvice(box, list, r, heading) {
   list.replaceChildren();
   if (!r.advice || !r.advice.length) { box.hidden = true; return; } // older history entries have no advice
   box.className = "advice " + r.verdict;
-  for (const t of r.advice) list.append(el("li", { text: t }));
+  // Tips carry stable ids; show them in the chosen language. Without ids or the table, fall back to the English text.
+  const texts = I18N && r.advice_ids && r.advice_ids.length ? r.advice_ids.map((id, i) => T(id, r.advice[i])) : r.advice;
+  const useLang = I18N && r.advice_ids && r.advice_ids.length ? lang : "en";
+  for (const t of texts) list.append(el("li", { lang: useLang, text: t }));
+  if (heading) { heading.textContent = T("what_to_do", "What should I do?"); heading.lang = lang; }
   box.hidden = false;
 }
+
+function openReport(id) { window.open(`report.html?id=${encodeURIComponent(id)}&lang=${lang}`, "_blank", "noopener"); }
+$("report-btn").onclick = () => { if (lastResult && lastResult.history_id) openReport(lastResult.history_id); };
+
+function setLang(l) {
+  if (!LANGS.includes(l)) return;
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  if (lastResult) { paintVerdict(lastResult); renderAdvice($("advice"), $("advice-list"), lastResult, $("advice-h")); }
+}
+document.querySelectorAll(".lang button").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
 
 /* Character-level alignment (edit-distance backtrace) -> which positions differ in each string. */
 function diffChars(a, b) {
@@ -190,6 +224,7 @@ async function run() {
   const type = document.querySelector("input[name=type]:checked").value;
   $("go").disabled = true;
   try {
+    await i18nReady;
     renderResult(await api("/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: text, input_type: type }) }));
     scrollToVerdict();
   } catch (e) {
@@ -263,15 +298,17 @@ $("hist-filter").onchange = () => loadHistory().catch((e) => { $("dash-error").t
 async function openEntry(id) {
   const body = $("detail-body");
   try {
+    await i18nReady;
     const e = await api("/history/" + id);
     const r = e.result;
     $("detail-id").textContent = "#" + id;
     body.replaceChildren(
       el("div", { class: "verdict-row" },
-        el("div", { class: "verdict " + r.verdict }, el("div", { class: "word", text: r.verdict }), el("div", { class: "sub", text: `score ${r.risk_score}/100 · ${r.input_type} · ${e.created_at}` }))),
-      el("section", { id: "detail-advice", class: "advice", hidden: "" }, el("h2", { class: "cap", text: "What should I do?" }), el("ul", { id: "detail-advice-list" })),
+        el("div", { class: "verdict " + r.verdict }, el("div", { class: "word", text: r.verdict }), el("div", { class: "sub", text: `score ${r.risk_score}/100 · ${r.input_type} · ${e.created_at}` })),
+        el("div", {}, (() => { const b = el("button", { type: "button", class: "report-btn", lang, text: T("download_report", "Download report") }); b.onclick = () => openReport(id); return b; })())),
+      el("section", { id: "detail-advice", class: "advice", hidden: "" }, el("h2", { class: "cap", id: "detail-advice-h", text: "What should I do?" }), el("ul", { id: "detail-advice-list" })),
       el("pre", { class: "highlight", id: "detail-hl" }), el("div", { id: "detail-findings" }));
-    renderAdvice($("detail-advice"), $("detail-advice-list"), r);
+    renderAdvice($("detail-advice"), $("detail-advice-list"), r, $("detail-advice-h"));
     renderHighlight($("detail-hl"), r.highlighted_text);
     renderFindings($("detail-findings"), r.findings);
   } catch (err) { $("detail-id").textContent = "#" + id; body.replaceChildren(el("div", { class: "error", text: "Could not load entry: " + err.message })); }

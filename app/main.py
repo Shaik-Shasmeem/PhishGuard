@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, pipeline
+from . import advice_i18n, db, pipeline
 from .schemas import AnalysisResult
 
 
@@ -42,8 +42,14 @@ def root():
 @app.post("/analyze", response_model=AnalysisResult)
 def analyze(req: AnalyzeRequest):
     result = pipeline.analyze(req.input, req.input_type)
-    db.save(result, req.input)
+    result.history_id = db.save(result, req.input)
     return result
+
+
+@app.get("/advice/i18n")
+def get_advice_i18n():
+    """All advice tips, verdict sentences and labels in English / Telugu / Hindi, keyed by stable id."""
+    return advice_i18n.table()
 
 
 @app.get("/history")

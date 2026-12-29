@@ -29,4 +29,6 @@ class AnalysisResult(BaseModel):
     risk_score: int = Field(ge=0, le=100)
     findings: list[Finding]
     advice: list[str] = Field(default_factory=list, description="Plain-language 'what should I do?' tips, most relevant first")
+    advice_ids: list[str] = Field(default_factory=list, description="Stable ids of the advice tips, for translation (GET /advice/i18n)")
+    history_id: Optional[int] = Field(default=None, description="Id of the saved history entry (set by POST /analyze), used by the report page")
     highlighted_text: str = Field(description="Input text, HTML-escaped, with <mark title='reasons'>…</mark> around suspicious spans")

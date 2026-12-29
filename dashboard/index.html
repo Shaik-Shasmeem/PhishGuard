@@ -42,7 +42,10 @@
 
   <div id="result" hidden>
     <div class="verdict-row">
-      <div id="verdict" class="verdict" role="status"></div>
+      <div class="verdict-col">
+        <div id="verdict" class="verdict" role="status"></div>
+        <button type="button" id="report-btn" class="report-btn" hidden>Download report</button>
+      </div>
       <div class="meter-box">
         <div class="cap">Risk score</div>
         <div class="meter-num"><span id="score">0</span><small>/100</small></div>
@@ -55,7 +58,14 @@
     </div>
 
     <section id="advice" class="advice" aria-labelledby="advice-h" hidden>
-      <h2 class="cap" id="advice-h">What should I do?</h2>
+      <div class="adv-head">
+        <h2 class="cap" id="advice-h">What should I do?</h2>
+        <div class="lang" role="group" aria-label="Language of the advice">
+          <button type="button" data-lang="en" lang="en">EN</button>
+          <button type="button" data-lang="te" lang="te">తెలుగు</button>
+          <button type="button" data-lang="hi" lang="hi">हिंदी</button>
+        </div>
+      </div>
       <ul id="advice-list"></ul>
     </section>
 

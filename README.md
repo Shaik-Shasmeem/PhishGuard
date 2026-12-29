@@ -35,6 +35,8 @@ Every result contains:
 - **highlighted reasons**: the analysed text with `<mark>` spans you can hover for the reason;
 - a **findings table** grouped by layer, with evidence and weight for each finding;
 - a **"What should I do?"** box with 2-4 plain-language tips chosen from the findings (also returned as `advice` by the API). Suspicious and Malicious results always include the cybercrime.gov.in / 1930 reporting tip; Safe results carry a reminder that no tool is perfect;
+- **EN / తెలుగు / हिंदी** switch for the tips, the verdict sentence and the helpline line (the choice is remembered in the browser; default English). `advice` stays English and `advice_ids` lets clients translate;
+- a **"Download report"** button that opens a print-friendly report page (also available from history entries): use the browser's Print, then Save as PDF;
 - a **"Spot the difference"** view for lookalike domains, showing the fake and real domain side by side with the differing characters marked (`paypa[1]` vs `paypa[l]`).
 
 ## Run it (Windows PowerShell)
@@ -85,6 +87,7 @@ Static files in `dashboard/` served by FastAPI. There is no build step and no ex
 | `GET /history` | recent analyses; query `limit`, `offset`, `verdict` |
 | `GET /history/{id}` | one saved analysis in full (404 if missing) |
 | `DELETE /history?confirm=CLEAR` | deletes all history and returns `{"deleted": N}`; any other `confirm` value returns 400 and deletes nothing |
+| `GET /advice/i18n` | all advice tips, verdict sentences and labels in English / Telugu / Hindi, keyed by stable id (`advice_ids` in an analysis result) |
 | `GET /stats` | totals, verdict counts, risk-score distribution, top indicators |
 | `GET /dashboard/` | the web console |
 
