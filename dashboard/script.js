@@ -173,6 +173,13 @@ function renderFindings(target, findings) {
   }
 }
 
+/* Bring the verdict card to the top of the screen, just under the sticky header. */
+function scrollToVerdict() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const top = $("verdict").getBoundingClientRect().top + window.scrollY - document.querySelector("header.top").offsetHeight - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+}
+
 async function run() {
   const text = $("input").value;
   const err = $("error");
@@ -182,6 +189,7 @@ async function run() {
   $("go").disabled = true;
   try {
     renderResult(await api("/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: text, input_type: type }) }));
+    scrollToVerdict();
   } catch (e) {
     $("result").hidden = true;
     err.textContent = "Analysis failed: " + e.message; err.hidden = false;
