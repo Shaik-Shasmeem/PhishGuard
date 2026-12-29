@@ -62,5 +62,485 @@
   {
     "text": "Meeting notes from today's standup are posted in the channel.",
     "label": 0
+  },
+  {
+    "text": "URGENT: Your HDFC debit card is blocked. Update KYC now by sharing OTP.",
+    "label": 1
+  },
+  {
+    "text": "Dear user, your ICICI netbanking password expires tonight. Click link to verify PIN.",
+    "label": 1
+  },
+  {
+    "text": "Axis Bank Alert: Suspicious login detected. Send CVV and OTP immediately to cancel.",
+    "label": 1
+  },
+  {
+    "text": "Your Kotak account has been locked due to incomplete KYC. Submit PAN details urgently.",
+    "label": 1
+  },
+  {
+    "text": "Paytm KYC expired! Your wallet will be suspended in 24 hours. Share MPIN to restore.",
+    "label": 1
+  },
+  {
+    "text": "PhonePe security alert: Verify your UPI PIN immediately or lose account access.",
+    "label": 1
+  },
+  {
+    "text": "GPay reward of Rs 4,999 pending! Enter your UPI PIN to receive money in your bank.",
+    "label": 1
+  },
+  {
+    "text": "Your SBI YONO access is on hold. Confirm your password and OTP within 1 hour.",
+    "label": 1
+  },
+  {
+    "text": "Airtel alert: Your SIM card will be deactivated today. Call immediately to verify KYC.",
+    "label": 1
+  },
+  {
+    "text": "Vi notice: Your mobile number will be disconnected in 2 hours. Complete e-KYC now.",
+    "label": 1
+  },
+  {
+    "text": "BSNL warning: Your connection is suspended. Pay Rs 10 verification fee and update KYC.",
+    "label": 1
+  },
+  {
+    "text": "Electricity department: Your power will be cut tonight at 9:30 PM. Call officer immediately.",
+    "label": 1
+  },
+  {
+    "text": "Final warning: Unpaid electricity bill. Power supply will be disconnected in 30 minutes.",
+    "label": 1
+  },
+  {
+    "text": "Gas connection notice: Your PNG pipeline will be blocked tonight. Pay pending bill now.",
+    "label": 1
+  },
+  {
+    "text": "Income Tax Dept: Tax refund of Rs 14,820 approved. Submit bank account and CVV to claim.",
+    "label": 1
+  },
+  {
+    "text": "Customs alert: Your parcel contains illegal drugs. Stay on video call with CBI officer.",
+    "label": 1
+  },
+  {
+    "text": "Mumbai Cyber Police: Arrest warrant issued in your name. Do not disconnect this call.",
+    "label": 1
+  },
+  {
+    "text": "Narcotics Bureau: Your Aadhaar is linked to money laundering. Transfer funds for verification.",
+    "label": 1
+  },
+  {
+    "text": "DHL Express: Package seized by customs for contraband. Pay Rs 5,000 clearance fee immediately.",
+    "label": 1
+  },
+  {
+    "text": "BlueDart: Illegal items found in your shipment. Delhi police will call you shortly.",
+    "label": 1
+  },
+  {
+    "text": "Digital arrest notice: You are under investigation by ED. Keep your camera on continuously.",
+    "label": 1
+  },
+  {
+    "text": "Earn Rs 5,000 daily from home by liking YouTube videos and rating Google Maps places.",
+    "label": 1
+  },
+  {
+    "text": "Part-time Telegram job: Earn Rs 2,500 per day doing simple review tasks. Join now.",
+    "label": 1
+  },
+  {
+    "text": "Work from home offer: Make Rs 40,000 monthly with zero experience. Pay Rs 500 registration fee.",
+    "label": 1
+  },
+  {
+    "text": "Congratulations! You won Rs 25 lakh in KBC lucky draw. Send processing fee to claim prize.",
+    "label": 1
+  },
+  {
+    "text": "Amazon anniversary lucky draw winner! Claim your free iPhone 16 Pro by paying Rs 99 shipping.",
+    "label": 1
+  },
+  {
+    "text": "Flipkart festive cashback of Rs 7,500 waiting for you. Scan QR code to receive instantly.",
+    "label": 1
+  },
+  {
+    "text": "Exclusive crypto airdrop! Connect your wallet and enter seed phrase to claim 500 tokens.",
+    "label": 1
+  },
+  {
+    "text": "MetaMask alert: Your wallet will be frozen. Verify your 12-word recovery phrase urgently.",
+    "label": 1
+  },
+  {
+    "text": "Netflix billing failed: Your subscription is suspended. Update card number and CVV now.",
+    "label": 1
+  },
+  {
+    "text": "Apple ID locked due to suspicious sign-in. Confirm your passcode immediately to unlock.",
+    "label": 1
+  },
+  {
+    "text": "Microsoft security warning: Virus detected on your PC. Call toll-free number and share access.",
+    "label": 1
+  },
+  {
+    "text": "Urgent HR request: Please buy 5 Google Play gift cards and email the codes right away.",
+    "label": 1
+  },
+  {
+    "text": "Boss here, stuck in a meeting. Purchase Apple gift cards worth Rs 10,000 and send codes.",
+    "label": 1
+  },
+  {
+    "text": "Loan approved! Rs 5 lakh instant personal loan at 2% interest. Pay Rs 1,999 processing fee.",
+    "label": 1
+  },
+  {
+    "text": "PM Mudra Yojana loan sanctioned. Deposit Rs 3,500 insurance fee to release funds today.",
+    "label": 1
+  },
+  {
+    "text": "Credit card limit increased to Rs 4 lakh. Share OTP and card expiry date to activate.",
+    "label": 1
+  },
+  {
+    "text": "Your FASTag account is blacklisted. Update KYC details immediately to avoid double toll penalty.",
+    "label": 1
+  },
+  {
+    "text": "Traffic challan overdue: Court summons issued. Pay Rs 1,000 immediately to avoid arrest.",
+    "label": 1
+  },
+  {
+    "text": "EPFO alert: Your PF withdrawal of Rs 32,000 is stuck. Submit bank password to release.",
+    "label": 1
+  },
+  {
+    "text": "India Post: Unable to deliver parcel due to wrong address. Pay Rs 25 redelivery fee now.",
+    "label": 1
+  },
+  {
+    "text": "Courier failed delivery attempt. Update address and pay Rs 49 using your debit card.",
+    "label": 1
+  },
+  {
+    "text": "Dear customer, your bank account will be frozen today. Share OTP for instant verification.",
+    "label": 1
+  },
+  {
+    "text": "Aapka bijli bill baki hai. Aaj raat line kat jayegi. Turant call karein.",
+    "label": 1
+  },
+  {
+    "text": "Aapko lottery mein 10 lakh inaam mila hai. Paise bhejo processing fee ke liye.",
+    "label": 1
+  },
+  {
+    "text": "Mee bank account block avthundi. Ventane OTP pampandi lekapothe freeze avthundi.",
+    "label": 1
+  },
+  {
+    "text": "Mee number deactivate avthundi. KYC update kosam fee kattandi.",
+    "label": 1
+  },
+  {
+    "text": "Lottery lo Rs 5 lakh gelicharu. Refund kosam me UPI PIN enter cheyandi.",
+    "label": 1
+  },
+  {
+    "text": "Bank alert: Unauthorized Rs 49,999 UPI transfer initiated. Share OTP to stop transaction.",
+    "label": 1
+  },
+  {
+    "text": "Your PAN card is suspended. Link it immediately by entering your netbanking password.",
+    "label": 1
+  },
+  {
+    "text": "Instant double money scheme! Invest Rs 1,000 today and get Rs 10,000 guaranteed tomorrow.",
+    "label": 1
+  },
+  {
+    "text": "WhatsApp verification code requested. Please forward the 6-digit code to our support team.",
+    "label": 1
+  },
+  {
+    "text": "Your Gmail storage is full and account will be deleted in 2 hours. Confirm password now.",
+    "label": 1
+  },
+  {
+    "text": "Instagram copyright violation: Your account will be permanently deleted. Verify login now.",
+    "label": 1
+  },
+  {
+    "text": "Pay Rs 1,500 immediately to stop legal action for unpaid credit card dues.",
+    "label": 1
+  },
+  {
+    "text": "Scan this QR code right now to receive Rs 8,000 refund from our customer care team.",
+    "label": 1
+  },
+  {
+    "text": "Final notice: Submit your seed phrase and private key to prevent permanent wallet loss.",
+    "label": 1
+  },
+  {
+    "text": "Free 5G upgrade for Jio users! Share your OTP to activate unlimited data for 1 year.",
+    "label": 1
+  },
+  {
+    "text": "Your Aadhaar KYC is rejected. Call this number immediately or bank account closes tonight.",
+    "label": 1
+  },
+  {
+    "text": "Claim Rs 3,000 government subsidy today by entering your bank PIN and debit card CVV.",
+    "label": 1
+  },
+  {
+    "text": "Your OTP for Swiggy order login is 519204. Valid for 10 minutes. Do not share with anyone.",
+    "label": 0
+  },
+  {
+    "text": "Your OTP for BookMyShow payment is 884312. Valid 5 min. Never share your OTP.",
+    "label": 0
+  },
+  {
+    "text": "Use OTP 602918 to complete your railway ticket booking. Valid for 15 minutes.",
+    "label": 0
+  },
+  {
+    "text": "449102 is your verification code for Google sign-in. Expires in 10 minutes.",
+    "label": 0
+  },
+  {
+    "text": "Your OTP for netbanking login is 731829. Do not share it with bank staff or anyone.",
+    "label": 0
+  },
+  {
+    "text": "Use code 298451 to sign in to your GitHub account. Valid for 10 minutes.",
+    "label": 0
+  },
+  {
+    "text": "Rs 450.00 debited from A/c XX1234 on 29-Dec-26 at Coffee Day. Available balance: Rs 12,300.00.",
+    "label": 0
+  },
+  {
+    "text": "Rs 15,000.00 credited to your savings account XX5678 by NEFT. Available balance: Rs 48,910.25.",
+    "label": 0
+  },
+  {
+    "text": "UPI payment of Rs 220.00 to Metro Rail successful. Ref No 501928374651.",
+    "label": 0
+  },
+  {
+    "text": "Your monthly e-statement for savings account XX3344 is sent to your registered email.",
+    "label": 0
+  },
+  {
+    "text": "ATM cash withdrawal of Rs 2,000.00 completed at MG Road branch. Bal: Rs 9,840.00.",
+    "label": 0
+  },
+  {
+    "text": "Your recurring deposit installment of Rs 3,000 has been processed successfully.",
+    "label": 0
+  },
+  {
+    "text": "Auto-debit of Rs 649.00 for your broadband bill is scheduled for 02 Jan 2027.",
+    "label": 0
+  },
+  {
+    "text": "Your credit card payment of Rs 8,250.00 via BBPS has been received. Thank you.",
+    "label": 0
+  },
+  {
+    "text": "Your Amazon order #402-1192834 has been shipped and will arrive by Thursday.",
+    "label": 0
+  },
+  {
+    "text": "Flipkart update: Your parcel is out for delivery today. Share nothing except delivery PIN to agent.",
+    "label": 0
+  },
+  {
+    "text": "Package delivered: Your book order was left at the front desk at 2:45 PM.",
+    "label": 0
+  },
+  {
+    "text": "BlueDart shipment 7788990011 has departed Hyderabad hub and is in transit.",
+    "label": 0
+  },
+  {
+    "text": "Your grocery order from Blinkit has been packed and the rider is on the way.",
+    "label": 0
+  },
+  {
+    "text": "Myntra: Your refund of Rs 1,299.00 for returned shoes has been initiated to source account.",
+    "label": 0
+  },
+  {
+    "text": "Zomato: Your food order has been picked up by the delivery partner. Arriving in 18 mins.",
+    "label": 0
+  },
+  {
+    "text": "Swiggy Instamart order delivered successfully. Rate your experience in the app.",
+    "label": 0
+  },
+  {
+    "text": "Scheduled power maintenance tomorrow from 9:00 AM to 1:00 PM in Kanuru area.",
+    "label": 0
+  },
+  {
+    "text": "Water supply timing update: Morning supply will be available from 6 AM to 8:30 AM.",
+    "label": 0
+  },
+  {
+    "text": "Your electricity bill of Rs 980.00 for December is generated. Receipt available in portal.",
+    "label": 0
+  },
+  {
+    "text": "Jio recharge successful: Plan Rs 299 active with 1.5GB/day data for 28 days.",
+    "label": 0
+  },
+  {
+    "text": "Airtel thanks you for paying Rs 499.00 towards your postpaid bill via BBPS.",
+    "label": 0
+  },
+  {
+    "text": "Invoice #INV-2026-884 attached for your laptop service completed yesterday.",
+    "label": 0
+  },
+  {
+    "text": "Your Form 26AS for the financial year has been updated on the e-filing portal.",
+    "label": 0
+  },
+  {
+    "text": "Semester exam timetable for Computer Science department is now published on the website.",
+    "label": 0
+  },
+  {
+    "text": "Tomorrow Data Structures lecture is moved to Seminar Hall B at 10:30 AM.",
+    "label": 0
+  },
+  {
+    "text": "Reminder: Submit your internship report draft to your faculty advisor by Friday.",
+    "label": 0
+  },
+  {
+    "text": "Library alert: Your reserved book Operating System Concepts is ready for pickup.",
+    "label": 0
+  },
+  {
+    "text": "Workshop on Machine Learning will be held in Auditorium 1 this Saturday at 9:30 AM.",
+    "label": 0
+  },
+  {
+    "text": "College will remain closed on Monday on account of the public holiday.",
+    "label": 0
+  },
+  {
+    "text": "Calendar invite: Sprint planning meeting tomorrow at 3:00 PM on Google Meet.",
+    "label": 0
+  },
+  {
+    "text": "Meeting notes from today standup have been shared in the team drive folder.",
+    "label": 0
+  },
+  {
+    "text": "Hi team, please review the pull request comments before our sync tomorrow morning.",
+    "label": 0
+  },
+  {
+    "text": "Appointment confirmed: Eye checkup with Dr. Rao tomorrow at 5:15 PM.",
+    "label": 0
+  },
+  {
+    "text": "Your train PNR 4829103847 is confirmed in Coach B3, Berth 24. Have a safe journey.",
+    "label": 0
+  },
+  {
+    "text": "Flight check-in is now open for your trip to Bengaluru tomorrow morning.",
+    "label": 0
+  },
+  {
+    "text": "Weather alert: Light rain expected in Vijayawada this evening around 6 PM.",
+    "label": 0
+  },
+  {
+    "text": "Hey, are we still meeting at the canteen at 1 PM for lunch?",
+    "label": 0
+  },
+  {
+    "text": "Happy birthday! Hope you have a wonderful year ahead.",
+    "label": 0
+  },
+  {
+    "text": "Reached college safely, will call you after my evening lab ends.",
+    "label": 0
+  },
+  {
+    "text": "Can you send me the notes from yesterday morning class when you get time?",
+    "label": 0
+  },
+  {
+    "text": "Thanks for picking up the groceries on your way back home.",
+    "label": 0
+  },
+  {
+    "text": "Movie starts at 7:15 PM at PVP mall, I am booking three tickets now.",
+    "label": 0
+  },
+  {
+    "text": "Let me know once you reach the railway station so I can come pick you up.",
+    "label": 0
+  },
+  {
+    "text": "Good morning! Have a great day at work today.",
+    "label": 0
+  },
+  {
+    "text": "Mom said dinner will be ready by 8:30 PM tonight.",
+    "label": 0
+  },
+  {
+    "text": "I uploaded the presentation slides to our shared folder, please check them.",
+    "label": 0
+  },
+  {
+    "text": "Your gym membership is renewed successfully for the next 3 months.",
+    "label": 0
+  },
+  {
+    "text": "Pharmacy reminder: Your prescription refill order is ready for collection.",
+    "label": 0
+  },
+  {
+    "text": "Thank you for attending the webinar! A recording link will be emailed next week.",
+    "label": 0
+  },
+  {
+    "text": "Your password reset request was received. If you did not make it, you can ignore this email.",
+    "label": 0
+  },
+  {
+    "text": "Monthly backup completed successfully with zero errors at 2:00 AM.",
+    "label": 0
+  },
+  {
+    "text": "New comment on your document from Anita: Looks good to me, ready to share.",
+    "label": 0
+  },
+  {
+    "text": "Your library fine receipt of Rs 20.00 has been recorded successfully.",
+    "label": 0
+  },
+  {
+    "text": "Friendly reminder: Please carry your printed ID card for tomorrow seminar.",
+    "label": 0
   }
 ]
