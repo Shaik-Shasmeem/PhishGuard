@@ -102,22 +102,63 @@ function paintVerdict(r) {
   rb.hidden = !r.history_id;
 }
 
+/* ---------- "How it works" strip ---------- */
+const FLOW = [
+  { name: "Link", layers: ["url", "link"], desc: "Is the web address a fake, a lookalike, or hiding something?" },
+  { name: "Sender", layers: ["email_header"], desc: "Who really sent this email, and does it match the name shown?" },
+  { name: "Wording", layers: ["message_content", "impersonation"], desc: "Does the text pressure you or ask for an OTP, PIN or payment?" },
+  { name: "ML", layers: ["ml"], desc: "A trained model rates how much the text reads like past scams." },
+];
+const flowCards = FLOW.map((c) => {
+  const cnt = el("span", { class: "cnt" });
+  const card = el("li", { class: "flow-card" }, el("h3", {}, c.name, cnt), el("p", { text: c.desc }));
+  $("flow-list").append(card);
+  return { ...c, card, cnt };
+});
+function updateFlow(findings) {
+  for (const c of flowCards) {
+    const n = findings.filter((f) => c.layers.includes(f.layer)).length;
+    c.card.classList.toggle("on", n > 0);
+    c.card.classList.toggle("off", n === 0);
+    c.cnt.textContent = n === 0 ? "nothing found" : n + (n === 1 ? " finding" : " findings");
+  }
+}
+
+/* ---------- score + meter animation (~600 ms; none if the user prefers reduced motion) ---------- */
+let animToken = 0;
+function animateScore(score) {
+  const target = clamp(score, 0, 100), fill = $("meter-fill"), num = $("score"), token = ++animToken, D = 600;
+  const finish = () => { num.textContent = target; fill.style.width = target + "%"; };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
+  num.textContent = "0"; fill.style.width = "0%";
+  const t0 = performance.now();
+  const step = (now) => {
+    if (token !== animToken) return;
+    const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3);
+    num.textContent = Math.round(target * e); fill.style.width = target * e + "%";
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => { if (token === animToken) finish(); }, D + 150); // in case the tab was in the background
+}
+
 function renderResult(r) {
   lastResult = r;
   paintVerdict(r);
-  $("score").textContent = r.risk_score;
   const m = $("meter");
   m.setAttribute("aria-valuenow", r.risk_score);
   m.setAttribute("aria-valuetext", r.risk_score + " out of 100, " + r.verdict);
   m.style.setProperty("--c", `var(--${r.verdict === "safe" ? "safe" : r.verdict === "suspicious" ? "warn" : "bad"})`);
-  $("meter-fill").style.width = clamp(r.risk_score, 0, 100) + "%";
   $("tick-s").style.left = THRESH.suspicious + "%";
   $("tick-m").style.left = THRESH.malicious + "%";
   renderAdvice($("advice"), $("advice-list"), r, $("advice-h"));
   renderHighlight($("highlight"), r.highlighted_text);
   renderFindings($("findings"), r.findings);
   $("findings-count").textContent = r.findings.length + " total";
+  updateFlow(r.findings);
+  $("empty").hidden = true;
   $("result").hidden = false;
+  animateScore(r.risk_score);
 }
 
 function renderAdvice(box, list, r, heading) {
@@ -209,10 +250,11 @@ function renderFindings(target, findings) {
   }
 }
 
-/* Bring the verdict card to the top of the screen, just under the sticky header. */
+/* Scroll so the "How it works" strip (which shows which checks fired) is at the top, just under the sticky header,
+   with the verdict card directly beneath it. */
 function scrollToVerdict() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const top = $("verdict").getBoundingClientRect().top + window.scrollY - document.querySelector("header.top").offsetHeight - 12;
+  const top = $("flow").getBoundingClientRect().top + window.scrollY - document.querySelector("header.top").offsetHeight - 12;
   window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
 }
 
