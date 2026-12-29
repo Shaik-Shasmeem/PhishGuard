@@ -2,6 +2,7 @@
 /* Printable report for one saved analysis: report.html?id=N&lang=en|te|hi. Everything is fetched from this server. */
 const $ = (id) => document.getElementById(id);
 const LANGS = ["en", "te", "hi"], LANG_KEY = "phishguard.lang";
+const LAYER_LABEL = { url: "URL", email_header: "Email sender", link: "Links in the email", message_content: "Message wording", impersonation: "Impersonation", ml: "ML model" };
 const LAYERS = ["url", "email_header", "link", "message_content", "impersonation", "ml"];
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -29,6 +30,8 @@ function highlight(target, html) {
 }
 async function get(path) { const r = await fetch(path); if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.json(); }
 
+const HEADLINE = { safe: "Looks safe", suspicious: "Be careful", malicious: "Scam \u2014 don\u2019t trust this" };
+
 function render() {
   const e = entry, r = e.result, page = $("page");
   const when = new Date(e.created_at);
@@ -42,10 +45,10 @@ function render() {
   for (const layer of order) {
     const rows = groups.get(layer).sort((a, b) => b.weight - a.weight).map((f) =>
       el("tr", {}, el("td", { class: "ind", text: f.indicator }), el("td", { text: f.evidence }), el("td", { class: "w", text: String(f.weight) })));
-    findings.append(el("div", { class: "layer" }, el("h3", { text: layer.replace("_", " ") }),
+    findings.append(el("div", { class: "layer" }, el("h3", { text: LAYER_LABEL[layer] || layer.replace("_", " ") }),
       el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { text: "Evidence" }), el("th", { text: "Weight" }))), el("tbody", {}, ...rows))));
   }
-  const pre = el("pre", { class: "text" }); highlight(pre, r.highlighted_text);
+  const pre = el("pre", { class: "text " + r.verdict }); highlight(pre, r.highlighted_text);
   const tips = I18N && r.advice_ids && r.advice_ids.length ? r.advice_ids.map((k, i) => T(k, r.advice[i])) : (r.advice || []);
   const tipLang = I18N && r.advice_ids && r.advice_ids.length ? lang : "en";
   page.replaceChildren(
@@ -54,9 +57,9 @@ function render() {
       el("dt", { text: "Date / time" }), el("dd", { text: whenText }), el("dt", { text: "Input type" }), el("dd", { text: r.input_type }),
       el("dt", { text: "Report" }), el("dd", { text: "#" + e.id }), el("dt", { text: "Risk score" }), el("dd", { text: r.risk_score + " / 100" })),
     el("div", { class: "verdict " + r.verdict },
-      el("span", { class: "word", text: r.verdict }),
-      el("span", { class: "sentence", lang, text: T("verdict_" + r.verdict) }),
-      el("span", { class: "score" }, String(r.risk_score), el("small", { text: " / 100" }))),
+      el("span", { class: "headline", text: HEADLINE[r.verdict] || r.verdict }),
+      el("span", { class: "tech", text: `${r.verdict} \u00b7 score ${r.risk_score}/100` }),
+      el("span", { class: "sentence", lang, text: T("verdict_" + r.verdict) })),
     el("h2", { text: "Analysed text" }), pre,
     el("h2", { text: `Findings (${r.findings.length})` }), findings,
     el("h2", { lang, text: T("what_to_do", "What should I do?") }),

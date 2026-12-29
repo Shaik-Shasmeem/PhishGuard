@@ -1,10 +1,11 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
+const LAYER_LABEL = { url: "URL", email_header: "Email sender", link: "Links in the email", message_content: "Message wording", impersonation: "Impersonation", ml: "ML model" };
 const LAYERS = ["url", "email_header", "link", "message_content", "impersonation", "ml"];
 const VERDICT = {
-  safe: { glyph: "[ OK ]", sub: "No strong signs of fraud found." },
-  suspicious: { glyph: "[ !! ]", sub: "Some warning signs. Do not click or reply until verified." },
-  malicious: { glyph: "[ XX ]", sub: "Strong signs of phishing. Do not click, reply or share anything." },
+  safe: { headline: "Looks safe", sub: "No strong signs of fraud found." },
+  suspicious: { headline: "Be careful", sub: "Some warning signs. Do not click or reply until verified." },
+  malicious: { headline: "Scam \u2014 don\u2019t trust this", sub: "Strong signs of phishing. Do not click, reply or share anything." },
 };
 const THRESH = { suspicious: 30, malicious: 65 }; // display only; the server decides the verdict
 
@@ -93,9 +94,8 @@ function paintVerdict(r) {
   const box = $("verdict");
   box.className = "verdict " + r.verdict;
   const sentence = el("div", { class: "sub", lang, text: T("verdict_" + r.verdict, v.sub) });
-  box.replaceChildren(el("div", { class: "glyph", "aria-hidden": "true", text: v.glyph }),
-    el("div", { class: "word", text: r.verdict }), sentence,
-    el("div", { class: "sub", text: "Detected as: " + r.input_type }));
+  box.replaceChildren(el("div", { class: "headline", text: v.headline }),
+    el("div", { class: "tech", text: `${r.verdict} \u00b7 score ${r.risk_score}/100 \u00b7 ${r.input_type}` }), sentence);
   const rb = $("report-btn");
   rb.textContent = T("download_report", "Download report");
   rb.lang = lang;
@@ -152,6 +152,7 @@ function renderResult(r) {
   $("tick-s").style.left = THRESH.suspicious + "%";
   $("tick-m").style.left = THRESH.malicious + "%";
   renderAdvice($("advice"), $("advice-list"), r, $("advice-h"));
+  $("highlight").className = "highlight " + r.verdict;
   renderHighlight($("highlight"), r.highlighted_text);
   renderFindings($("findings"), r.findings);
   $("findings-count").textContent = r.findings.length + " total";
@@ -246,7 +247,7 @@ function renderFindings(target, findings) {
         el("td", { class: "w" }, el("span", { class: "wbar", "aria-hidden": "true" }, el("i", { style: `width:${clamp(f.weight, 0, 100)}%` })), String(f.weight))));
     }
     const table = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Indicator" }), el("th", { text: "Evidence" }), el("th", { text: "Weight" }))), tbody);
-    target.append(el("div", { class: "layer" }, el("h3", {}, layer.replace("_", " "), el("span", { text: fs.length + (fs.length === 1 ? " finding" : " findings") })), table));
+    target.append(el("div", { class: "layer" }, el("h3", {}, LAYER_LABEL[layer] || layer.replace("_", " "), el("span", { text: fs.length + (fs.length === 1 ? " finding" : " findings") })), table));
   }
 }
 
@@ -288,11 +289,11 @@ function barChart(dist) {
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Risk score distribution: " + dist.map((d) => `${d.range}: ${d.count}`).join(", "));
   const add = (tag, a, text) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
-  add("line", { x1: pl, x2: W, y1: H - pb, y2: H - pb, stroke: "#2f3b49" });
+  add("line", { x1: pl, x2: W, y1: H - pb, y2: H - pb, stroke: "#CFC6B8" });
   dist.forEach((d, i) => {
     const h = (d.count / max) * (H - pb - pt), x = pl + i * bw + 8, y = H - pb - h;
     const lo = parseInt(d.range, 10);
-    const color = lo >= THRESH.malicious - 5 ? "#ff5d5d" : lo >= THRESH.suspicious - 10 ? "#f2b134" : "#46d38a";
+    const color = lo >= THRESH.malicious - 5 ? "#C0352B" : lo >= THRESH.suspicious - 10 ? "#A86C00" : "#2F8F57";
     const rect = add("rect", { x, y, width: bw - 16, height: Math.max(h, d.count ? 1 : 0), fill: color });
     rect.append(Object.assign(document.createElementNS(ns, "title"), { textContent: `${d.range}: ${d.count}` }));
     add("text", { x: x + (bw - 16) / 2, y: y - 5, "text-anchor": "middle", class: "val" }, d.count);
@@ -346,11 +347,12 @@ async function openEntry(id) {
     $("detail-id").textContent = "#" + id;
     body.replaceChildren(
       el("div", { class: "verdict-row" },
-        el("div", { class: "verdict " + r.verdict }, el("div", { class: "word", text: r.verdict }), el("div", { class: "sub", text: `score ${r.risk_score}/100 · ${r.input_type} · ${e.created_at}` })),
+        el("div", { class: "verdict " + r.verdict }, el("div", { class: "headline", text: (VERDICT[r.verdict] || VERDICT.safe).headline }), el("div", { class: "tech", text: `${r.verdict} \u00b7 score ${r.risk_score}/100 \u00b7 ${r.input_type}` }), el("div", { class: "sub", text: e.created_at })),
         el("div", {}, (() => { const b = el("button", { type: "button", class: "report-btn", lang, text: T("download_report", "Download report") }); b.onclick = () => openReport(id); return b; })())),
       el("section", { id: "detail-advice", class: "advice", hidden: "" }, el("h2", { class: "cap", id: "detail-advice-h", text: "What should I do?" }), el("ul", { id: "detail-advice-list" })),
       el("pre", { class: "highlight", id: "detail-hl" }), el("div", { id: "detail-findings" }));
     renderAdvice($("detail-advice"), $("detail-advice-list"), r, $("detail-advice-h"));
+    $("detail-hl").className = "highlight " + r.verdict;
     renderHighlight($("detail-hl"), r.highlighted_text);
     renderFindings($("detail-findings"), r.findings);
   } catch (err) { $("detail-id").textContent = "#" + id; body.replaceChildren(el("div", { class: "error", text: "Could not load entry: " + err.message })); }
