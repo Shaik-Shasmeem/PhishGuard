@@ -33,7 +33,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         38.0,
         "Threatens account suspension, legal action, or service cut-off",
         re.compile(
-            r"\b(?:accounts?\s+(?:(?:will\s+(?:be|get)|is|has\s+been)\s+)?(?:blocked|suspended|locked|deactivated|closed|on\s+hold)|legal\s+actions?|arrest\s+warrants?|court\s+(?:notices?|summons)|police\s+(?:notices?|cases?)|power\s+(?:(?:will\s+(?:be|get)|is\s+being|has\s+been)\s+)?(?:cut|disconnected)|freeze\s+accounts?|penalt(?:y|ies))\b",
+            r"\b(?:(?:accounts?|numbers?|sims?|connections?|mobile\s+numbers?)\s+(?:(?:will\s+(?:be|get)|is|has\s+been)\s+)?(?:blocked|suspended|locked|deactivated|closed|disconnected|on\s+hold)|legal\s+actions?|arrest\s+warrants?|court\s+(?:notices?|summons)|police\s+(?:notices?|cases?)|power\s+(?:(?:will\s+(?:be|get)|is\s+being|has\s+been)\s+)?(?:cut|disconnected)|freeze\s+accounts?|penalt(?:y|ies))\b",
             re.IGNORECASE,
         ),
     ),
@@ -63,7 +63,7 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         25.0,
         "Offers an unrealistic prize, lottery, cashback, or job",
         re.compile(
-            r"\b(?:won\s+(?:a\s+|an\s+)?(?:iphones?|lotter(?:y|ies)|prizes?|rewards?)|lucky\s+draws?|congratulations.*(?:claim|won)|work\s+from\s+home.*(?:earn|daily)|cashbacks?\s+of\s+(?:rs\.?|inr)?\s*\d+)\b",
+            r"\b(?:won\s+(?:a\s+|an\s+)?(?:iphones?|lotter(?:y|ies)|prizes?|rewards?)|lucky\s+draws?|congratulations.*(?:claim|won)|work\s+from\s+home.*(?:earn|daily)|earn\s+(?:rs\.?|inr|\$)?\s*\d[\d,]*\s*(?:per\s+day|daily|a\s+day)\b.{0,40}\b(?:liking|videos?|tasks?|rating|reviews?|telegram)|cashbacks?\s+of\s+(?:rs\.?|inr)?\s*\d+)\b",
             re.IGNORECASE,
         ),
     ),
@@ -124,7 +124,14 @@ _ACTION_REQUEST_RE = re.compile(
     r"\b(?:pay|payment|bill|billing|update|link|click|verify|call\s+us|call\s+\+?\d|otp|pin|cvv|disconnect|suspended|blocked)\b",
     re.IGNORECASE,
 )
-
+_INFO_OTP_RE = re.compile(
+    r"\b(?:your\s+)?otps?\s+(?:for\s+[\w\s.&-]{1,30}\s+)?is\s+\d{4,8}\b",
+    re.IGNORECASE,
+)
+_OTP_SHARE_REQUEST_RE = re.compile(
+    r"\b(?:share|send|tell|give|forward|enter|submit|provide|read\s+out|verify)\b.{0,25}\b(?:otp|code|pin)\b|\b(?:otp|code|pin)\b.{0,20}\b(?:share|send|tell|give|forward|enter|submit|provide)\b",
+    re.IGNORECASE,
+)
 _MODEL_CACHE: dict[str, object] = {}
 
 def _clamp_weight(value: float, cap: float = 100.0) -> float:
@@ -183,10 +190,13 @@ def _ml_finding(text: str, model_path: Path) -> Optional[Finding]:
     except Exception:
         return None
 
-    weight = _clamp_weight(prob_phishing * 50.0, cap=50.0)
-    if weight <= 0.0:
+    if prob_phishing < 0.65:
         return None
 
+    weight = _clamp_weight((prob_phishing - 0.5) * 100.0, cap=50.0)
+    if weight <= 0.0:
+        return None
+    
     pct = int(round(prob_phishing * 100))
     matched_str = ", ".join(top_terms)
     evidence = (
@@ -246,6 +256,14 @@ def analyze_message(
         if is_scheduled_power_cut:
             findings = [f for f in findings if f.indicator != "threat_action"]
             matched_indicators.discard("threat_action")
+        # Exempt informational OTPs ("Your OTP for Zomato is 4567") unless it asks to share/send/tell it
+        is_info_otp = bool(
+            _INFO_OTP_RE.search(text) and not _OTP_SHARE_REQUEST_RE.search(text)
+        )
+        if is_info_otp:
+            findings = [f for f in findings if f.indicator != "credential_request"]
+            matched_indicators.discard("credential_request")
+        
         # Pass 2: apply safe-context dampening ONLY if no high-risk indicator is present
         has_high_risk = bool(matched_indicators & _HIGH_RISK_INDICATORS)
         if has_safe_context and not has_high_risk:
