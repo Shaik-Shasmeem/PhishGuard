@@ -139,3 +139,30 @@ def test_advice_survives_history_roundtrip(client):
     client.post("/analyze", json={"input": "https://g00gle.com/login"})
     entry = client.get("/history/1").json()
     assert entry["result"]["advice"] and entry["result"]["findings"][0]["compare_to"]
+
+
+FLIPKART_EMAIL = """From: "Flipkart" <noreply@flipkart.com>
+To: you@example.com
+Subject: Your Flipkart order has shipped
+Content-Type: text/plain
+
+Hi, your Flipkart order #OD123456 has shipped and arrives on Friday.
+Track it at https://www.flipkart.com/account/orders
+"""
+
+
+def test_own_brand_mention_not_flagged_when_sender_is_that_brand():
+    r = analyze(FLIPKART_EMAIL)
+    assert r.verdict == "safe" and r.risk_score == 0, [(f.indicator, f.weight) for f in r.findings]
+    assert not any(f.indicator == "brand_impersonation" for f in r.findings)
+
+
+def test_brand_mention_still_flagged_for_other_senders():
+    # lookalike sender domain: the brand word is evidence, not noise
+    fake = FLIPKART_EMAIL.replace("noreply@flipkart.com", "noreply@flipkart.com.secure-login.top")
+    assert any(f.indicator == "brand_impersonation" for f in analyze(fake).findings)
+    # a different brand's name from flipkart.com is still flagged
+    other = FLIPKART_EMAIL.replace("Your Flipkart order has shipped", "Your Amazon order has shipped").replace("Flipkart order", "Amazon order")
+    assert any(f.indicator == "brand_impersonation" for f in analyze(other).findings)
+    # an SMS has no sender domain, so nothing is dropped
+    assert any(f.indicator == "brand_impersonation" for f in analyze("Your Flipkart order has shipped", "sms").findings)

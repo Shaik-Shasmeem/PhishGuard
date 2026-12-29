@@ -205,6 +205,11 @@ def is_official_domain(reg: str) -> bool:
     return reg in _LEGIT_DOMAINS
 
 
+def domain_belongs_to_brand_in(reg: str, text: str) -> bool:
+    """True if `reg` (a registered domain) is an official domain of a brand named in `text`."""
+    return any(reg in BRANDS[b][1] for b in brands_mentioned(text))
+
+
 def brands_mentioned(text: str) -> list[str]:
     """Brands whose names appear in free text (e.g. an email display name)."""
     tokens = set(re.findall(r"[a-z0-9]+", text.lower()))
