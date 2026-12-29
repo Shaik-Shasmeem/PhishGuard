@@ -88,6 +88,16 @@ _RULES: list[tuple[str, str, float, str, re.Pattern[str]]] = [
         ),
     ),
     (
+        "message_content",
+        "digital_arrest",
+        42.0,
+        "Digital-arrest / courier-authority coercion scam pattern",
+        re.compile(
+            r"\b(?:digital\s+arrest|do\s+not\s+disconnect|don'?t\s+disconnect|stay\s+on\s+(?:the\s+)?(?:video\s+)?call|(?:fedex|dhl|bluedart|parcel|courier)\b.{0,80}\b(?:illegal|drugs|narcotics|customs)\b|(?:mumbai|delhi|cyber)?\s*police\b.{0,40}\b(?:will\s+call|calling|case|arrest|warrant)|(?:cbi|ed|narcotics)\b.{0,40}\b(?:will\s+call|case|arrest|investigation|warrant))\b",
+            re.IGNORECASE | re.DOTALL,
+        ),
+    ),
+    (
         "impersonation",
         "brand_impersonation",
         18.0,
@@ -106,8 +116,16 @@ _SAFE_CONTEXT_RE = re.compile(
 
 _HIGH_RISK_INDICATORS = {"threat_action", "payment_request", "urgency"}
 
-_MODEL_CACHE: dict[str, object] = {}
+_MAINTENANCE_POWER_CUT_RE = re.compile(
+    r"\b(?:scheduled|maintenance|planned|repair|shutdown)\b.{0,60}\bpower\s+cut\b|\bpower\s+cut\b.{0,60}\b(?:scheduled|maintenance|planned|repair|shutdown)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_ACTION_REQUEST_RE = re.compile(
+    r"\b(?:pay|payment|bill|billing|update|link|click|verify|call\s+us|call\s+\+?\d|otp|pin|cvv|disconnect|suspended|blocked)\b",
+    re.IGNORECASE,
+)
 
+_MODEL_CACHE: dict[str, object] = {}
 
 def _clamp_weight(value: float, cap: float = 100.0) -> float:
     return max(0.0, min(cap, round(value, 2)))
@@ -221,7 +239,13 @@ def analyze_message(
                     )
                 )
                 matched_indicators.add(indicator)
-
+        # Exempt scheduled/maintenance power cuts with no payment/update/call request
+        is_scheduled_power_cut = bool(
+            _MAINTENANCE_POWER_CUT_RE.search(text) and not _ACTION_REQUEST_RE.search(text)
+        )
+        if is_scheduled_power_cut:
+            findings = [f for f in findings if f.indicator != "threat_action"]
+            matched_indicators.discard("threat_action")
         # Pass 2: apply safe-context dampening ONLY if no high-risk indicator is present
         has_high_risk = bool(matched_indicators & _HIGH_RISK_INDICATORS)
         if has_safe_context and not has_high_risk:
