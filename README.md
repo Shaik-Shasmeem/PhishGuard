@@ -15,7 +15,7 @@ Each layer returns *findings* (indicator, human-readable evidence, weight 0-100)
 | 1 | **URL** | lookalike and typosquatted domains (`paypa1`), IP-address hosts, suspicious TLDs, link shorteners, punycode / odd characters, misleading paths, plain HTTP | working |
 | 2 | **Email sender** | display name vs. real sender domain, Reply-To mismatch, link text that shows one address but points to another, failed SPF/DKIM/DMARC results | working |
 | 3 | **Message content** | urgency and threats, requests for OTP/PIN/CVV, KYC and prize lures, impersonation wording, **digital-arrest scams** (fake police/CBI/courier "stay on the call" threats), **Telugu/Hindi scam phrases** (including Hinglish) | working (`app/message_analyzer.py`, contract in `docs/CONTRACT.md`) |
-| 4 | **ML** | a TF-IDF + logistic-regression text classifier (`models/phish_tfidf_lr.joblib`) whose output joins the other findings as the `ml` layer; its weight is capped at 50, so it can never outweigh the rules on its own | working |
+| 4 | **ML** | a TF-IDF + logistic-regression text classifier (`models/phish_tfidf_lr.joblib`) whose output joins the other findings as the `ml` layer; its weight is capped at 50, so it can never outweigh the rules on its own | **experimental**: wired in and loads, but trained on a small set, so at the 0.65 threshold it currently changes no verdict; all reported results come from the rule layers |
 
 If you force an input type that clearly doesn't match the text (a bare URL sent as "email", or an "email" without headers), PhishGuard falls back to auto-detection, and URL checks always run on every URL found.
 
@@ -114,18 +114,20 @@ Measured by `python scripts/evaluate.py` on `tests/dataset.json`: **86 examples*
 
 | Metric | Lenient (Suspicious + Malicious = phishing) | Strict (only Malicious = phishing) |
 |---|---:|---:|
-| Accuracy | 96.5% | 64.0% |
-| Precision | 100.0% | 100.0% |
+| Accuracy | 95.3% | 64.0% |
+| Precision | 97.6% | 100.0% |
 | Recall | 93.0% | 27.9% |
-| F1 | 96.4% | 43.6% |
-| False-positive rate | 0.0% | 0.0% |
+| F1 | 95.2% | 43.6% |
+| False-positive rate | 2.3% | 0.0% |
 | False-negative rate | 7.0% | 72.1% |
-| Confusion matrix (TP / FN / FP / TN) | 40 / 3 / 0 / 43 | 12 / 31 / 0 / 43 |
+| Confusion matrix (TP / FN / FP / TN) | 40 / 3 / 1 / 42 | 12 / 31 / 0 / 43 |
 
 How to read this:
 
-- **No legitimate example was flagged under either reading.** The strict reading is low on recall because most phishing lands in *Suspicious* (score 30-64) rather than *Malicious* (65+), so it is a measure of how often we are fully confident, not of how often we notice something.
+- **One legitimate message was flagged** (lenient reading only): `Use OTP 334812 to complete your IRCTC ticket booking. Valid for 15 minutes.` scored 40 (Suspicious) because the rules read "OTP" as a credential request. It is a genuine information-only OTP, so this is a false positive. No legitimate example reached Malicious.
+- **The strict reading is low on recall** because most phishing lands in *Suspicious* (score 30-64) rather than *Malicious* (65+), so it measures how often we are fully confident, not how often we notice something.
 - **Three phishing examples were missed** in the lenient reading: a "confirm your account password within 24 hours" message, a cashback/prize lure, and a "login approval, enter your verification code" notice. All three are short and have no link.
+- **Most verdicts come from the rules, not the ML layer.** The ML finding is only added when the model's phishing probability is at least 0.65, and its weight is capped at 50. On this dataset the model's highest probability for any example was 0.60, so it did not fire on any of the 86 examples: every number above is driven by the rule layers.
 - **Honest caveat:** the dataset was written by the team, not collected from real traffic, and the finding weights and thresholds were tuned while looking at similar examples. These numbers are therefore optimistic and should not be read as accuracy on real-world messages.
 
 ## Limitations
