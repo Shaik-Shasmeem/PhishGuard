@@ -101,3 +101,21 @@ def test_evaluation_metrics_and_report(capsys):
 
     assert accuracy >= 0.85
     assert fpr <= 0.15
+def test_digital_arrest_scam_flagged():
+    from app.pipeline import analyze
+
+    msg = "FedEx: your parcel contains illegal items. Mumbai police will call you. Do not disconnect."
+    r = analyze(msg)
+    assert r.verdict in {"suspicious", "malicious"}, [(f.indicator, f.weight) for f in r.findings]
+    indicators = {f.indicator for f in r.findings}
+    assert "digital_arrest" in indicators, indicators
+
+
+def test_scheduled_power_cut_is_safe():
+    from app.pipeline import analyze
+
+    msg = "Scheduled power cut tomorrow 10 AM–2 PM for maintenance in your area. - APSPDCL"
+    r = analyze(msg)
+    assert r.verdict == "safe", [(f.indicator, f.weight) for f in r.findings]
+    indicators = {f.indicator for f in r.findings}
+    assert "threat_action" not in indicators, indicators
