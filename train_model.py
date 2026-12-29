@@ -48,7 +48,7 @@ def main() -> None:
     )
     X = vectorizer.fit_transform(texts)
 
-    classifier = LogisticRegression(max_iter=1000, class_weight="balanced", random_state=42)
+    classifier = LogisticRegression(C=10.0, max_iter=1000)
     classifier.fit(X, labels)
 
     preds = classifier.predict(X)

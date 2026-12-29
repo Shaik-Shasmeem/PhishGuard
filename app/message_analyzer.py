@@ -125,7 +125,7 @@ _ACTION_REQUEST_RE = re.compile(
     re.IGNORECASE,
 )
 _INFO_OTP_RE = re.compile(
-    r"\b(?:your\s+)?otps?\s+(?:for\s+[\w\s.&-]{1,30}\s+)?is\s+\d{4,8}\b",
+    r"\b(?:(?:your\s+)?otps?\s+(?:for\s+[\w\s.&-]{1,30}\s+)?is\s+\d{4,8}|(?:use\s+)?(?:otp|code|pin)\s+\d{4,8}\s+to\s+(?:complete|verify|log\s*in|login|sign\s*in|confirm|authenticate))\b",
     re.IGNORECASE,
 )
 _OTP_SHARE_REQUEST_RE = re.compile(
