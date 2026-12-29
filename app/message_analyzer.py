@@ -183,10 +183,13 @@ def _ml_finding(text: str, model_path: Path) -> Optional[Finding]:
     except Exception:
         return None
 
-    weight = _clamp_weight(prob_phishing * 50.0, cap=50.0)
-    if weight <= 0.0:
+    if prob_phishing < 0.65:
         return None
 
+    weight = _clamp_weight((prob_phishing - 0.5) * 100.0, cap=50.0)
+    if weight <= 0.0:
+        return None
+    
     pct = int(round(prob_phishing * 100))
     matched_str = ", ".join(top_terms)
     evidence = (
